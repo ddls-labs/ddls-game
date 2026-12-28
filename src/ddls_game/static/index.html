@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DEAD LIVES // Data-Driven Life Sciences &middot; Clinical Trial Outbreak</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%23050608' stroke='%23a61c24' stroke-width='3'/%3E%3Cpath d='M8 34h12l5-14 8 26 6-18 5 6h12' fill='none' stroke='%23cc2936' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./css/game.css?v=20261228gm3" />
+</head>
+<body>
+  <!-- 3D WebGL Viewport (Continuous Hardware PointerLock + Diegetic Software Cursor) -->
+  <div id="viewport-container">
+    <canvas id="game-canvas" tabindex="0" aria-label="DEAD LIVES 3D Viewport"></canvas>
+    <div id="damage-flash" aria-hidden="true"></div>
+    <div id="heal-flash" aria-hidden="true"></div>
+    <div id="crt-scanlines" aria-hidden="true"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. FRAMELESS LEFT-ALIGNED RE2R TITLE SCREEN ("DEAD LIVES" // D.D.L.S.) -->
+  <!-- ===================================================================== -->
+  <section id="title-overlay" aria-label="Title Screen">
+    <div class="title-card">
+      <div id="title-episode-kicker" class="episode-kicker">DAY 01 INTERN: KEON LENNEDY &middot; DATA ANALYTICS ROTATION</div>
+      <h1 class="re-logo"><span class="re-accent">D</span>EA<span class="re-accent">D</span> <span class="re-accent">L</span>IVE<span class="re-accent">S</span></h1>
+      <div class="re-franchise-sub">DATA-DRIVEN LIFE SCIENCES &middot; CLINICAL TRIAL OUTBREAK</div>
+      <div id="title-episode-sub" class="re-sub">PRECINCT 04: FIRST DAY GONE WRONG</div>
+      <div id="title-save-pill" class="title-save-pill hidden">ARCHIVAL RECORD &middot; 0/4 FLOORS CLEARED</div>
+
+      <div class="episode-selector-grid" role="tablist" aria-label="Select Episode">
+        <button type="button" class="ep-select-card active" data-select-ep="1">
+          <div class="ep-card-main">
+            <span class="ep-card-num">01 &middot; B1</span>
+            <strong class="ep-card-title">PRECINCT 04</strong>
+            <span class="ep-card-sub">Data Analytics &middot; Outbreak &amp; Morgue</span>
+          </div>
+          <span class="ep-card-rank hidden" data-ep-rank="1"></span>
+        </button>
+        <button type="button" class="ep-select-card" data-select-ep="2">
+          <div class="ep-card-main">
+            <span class="ep-card-num">02 &middot; B2</span>
+            <strong class="ep-card-title">SERVER DECK B2</strong>
+            <span class="ep-card-sub">Software Eng &middot; Gears &amp; Mr. X-04</span>
+          </div>
+          <span class="ep-card-rank hidden" data-ep-rank="2"></span>
+        </button>
+        <button type="button" class="ep-select-card" data-select-ep="3">
+          <div class="ep-card-main">
+            <span class="ep-card-num">03 &middot; B3</span>
+            <strong class="ep-card-title">BIO-CISTERN B3</strong>
+            <span class="ep-card-sub">Data Eng &middot; Cistern Sluices</span>
+          </div>
+          <span class="ep-card-rank hidden" data-ep-rank="3"></span>
+        </button>
+        <button type="button" class="ep-select-card" data-select-ep="4">
+          <div class="ep-card-main">
+            <span class="ep-card-num">04 &middot; B4</span>
+            <strong class="ep-card-title">DEEP LAB B4</strong>
+            <span class="ep-card-sub">Clinical Core &middot; Laser &amp; Leak Origin</span>
+          </div>
+          <span class="ep-card-rank hidden" data-ep-rank="4"></span>
+        </button>
+      </div>
+
+      <div class="title-cta-row">
+        <button type="button" id="btn-start-shift" class="btn-initialize">
+          START MISSION
+        </button>
+        <button type="button" id="btn-title-fullscreen" class="btn-title-fullscreen" title="Toggle Borderless Fullscreen (Alt+Enter)">
+          FULLSCREEN: OFF
+        </button>
+        <button type="button" id="btn-title-quit" class="btn-title-quit" title="Save &amp; Exit Session">
+          EXIT GAME
+        </button>
+      </div>
+
+      <div class="starter-keys-line">
+        <span><kbd>WASD</kbd> Move</span>
+        <span class="dot-sep">&middot;</span>
+        <span><kbd>Mouse</kbd> Aim</span>
+        <span class="dot-sep">&middot;</span>
+        <span><kbd>LMB</kbd> Shoot</span>
+        <span class="dot-sep">&middot;</span>
+        <span><kbd>E</kbd> Interact</span>
+        <span class="dot-sep">&middot;</span>
+        <span><kbd>Q</kbd> Path</span>
+        <span class="dot-sep">&middot;</span>
+        <span><kbd>F</kbd> Kick</span>
+        <span class="dot-sep">&middot;</span>
+        <span><kbd>Alt+Enter</kbd> Fullscreen</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 1B. MATTE-BLACK CINEMA DOSSIER INTRO                                  -->
+  <!-- ===================================================================== -->
+  <section id="intro-overlay" class="hidden" aria-label="Mission Intro">
+    <div class="intro-crawl-box">
+      <div id="intro-header" class="intro-header">D.D.L.S. DISPATCH DOSSIER &middot; 02:14 AM &middot; PRECINCT 04</div>
+      <div id="intro-typewriter" class="intro-text"></div>
+      <div class="intro-footer">
+        <button type="button" id="btn-deploy-now" class="btn-deploy-prompt">
+          <kbd>SPACE</kbd> Deploy
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 2. UNCLUTTERED RE2 REMAKE THIRD-PERSON VIEWPORT HUD                   -->
+  <!-- ===================================================================== -->
+  <div id="hud-root" class="hidden" aria-live="polite">
+    <!-- MONOCHROME RE2R WORLD PROMPT LAYER (o -> [E]) -->
+    <div id="ar-callout-layer" class="ar-callout-layer" aria-hidden="true"></div>
+
+    <!-- TOP-LEFT: Frameless Current Objective (+ Condensed Crimson Strike Clock on Ep 01) -->
+    <div id="hud-top-left">
+      <div class="minimal-goal-line">
+        <span id="hud-strike-box" class="strike-pill">
+          <span id="hud-strike-clock">25:00</span>
+        </span>
+        <span id="hud-objective-title" class="goal-text">Walk inside Precinct 04</span>
+        <button type="button" id="btn-hud-nav" class="nav-key-pill" title="Project 3D Floor Path [Q]">
+          <kbd>Q</kbd> Path
+        </button>
+      </div>
+      <div id="hud-episode-tracker" class="hud-episode-tracker hidden"></div>
+      <div id="hud-fps-pill" class="fps-debug-line hidden">
+        <span id="hud-fps-readout">60 FPS</span>
+      </div>
+    </div>
+
+    <!-- OPTIC READOUT (Kept in DOM, hidden during active 3D play) -->
+    <aside id="hud-optic-readout" class="hud-optic-readout hidden" aria-hidden="true">
+      <div class="optic-header">
+        <span id="optic-badge" class="optic-badge">SIGN READOUT</span>
+        <span id="optic-dist" class="optic-dist">6m</span>
+      </div>
+      <div id="optic-title" class="optic-title"></div>
+      <div id="optic-sub" class="optic-sub"></div>
+    </aside>
+
+    <!-- SLEEK TRANSLUCENT OBSIDIAN CLINICAL SHOWCASE STRIP -->
+    <aside id="pickup-showcase" class="pickup-showcase hidden" aria-live="polite">
+      <div id="pickup-showcase-icon" class="pickup-showcase-icon" aria-hidden="true"></div>
+      <div class="pickup-showcase-body">
+        <div id="pickup-showcase-kicker" class="pickup-showcase-kicker">ITEM ACQUIRED</div>
+        <div id="pickup-showcase-title" class="pickup-showcase-title"></div>
+        <div id="pickup-showcase-rule" class="pickup-showcase-rule"></div>
+      </div>
+    </aside>
+
+    <!-- TOP-RIGHT: Preserved in DOM, hidden during active 3D play ([C] & [P]/[ESC] active via keyboard) -->
+    <div id="hud-top-right" aria-hidden="true">
+      <button type="button" id="btn-hud-codex" class="notes-mini-btn hidden" title="Open Case Files [C]">
+        <kbd>C</kbd> <span id="hud-notes-count">FILES 0/4</span>
+      </button>
+      <button type="button" id="btn-hud-pause" class="notes-mini-btn pause-mini-btn" title="Pause Mission [P / Esc]">
+        <kbd>P</kbd> <span>PAUSE</span>
+      </button>
+    </div>
+
+    <!-- WAYFINDER MARKER (Preserved in DOM, hidden by RE2R HUD rule) -->
+    <div id="wayfinder-marker" class="wayfinder-marker" aria-hidden="true">
+      <span class="wf-diamond">&#9670;</span>
+      <span id="wayfinder-label" class="wf-label">ENTRANCE 9m</span>
+    </div>
+
+    <!-- CENTER: Dynamic RE2R 4-Tick Reticle & Off-Screen [E] Fallback -->
+    <div id="hud-center">
+      <div id="crosshair" class="crosshair" data-target="idle">
+        <span class="ch-tick ch-top"></span>
+        <span class="ch-tick ch-right"></span>
+        <span class="ch-tick ch-bottom"></span>
+        <span class="ch-tick ch-left"></span>
+        <span class="ch-dot"></span>
+      </div>
+      <div id="reticle-tag" class="reticle-tag hidden" data-target="idle"></div>
+      <div id="pointer-lock-pill" class="pointer-lock-pill hidden">Click viewport to resume aim</div>
+
+      <!-- Off-Screen Context Interaction Fallback ([E] ...) -->
+      <div id="interact-prompt" class="interact-prompt hidden">
+        <kbd>E</kbd>
+        <span id="interact-prompt-text">Interact</span>
+      </div>
+    </div>
+
+    <!-- BOTTOM-CENTER: Minimal Control Whisper & Frameless Cinema Subtitles -->
+    <div id="hud-bottom-center">
+      <div id="onboarding-tip" class="onboarding-tip hidden"></div>
+      <div id="radio-subtitle" class="radio-subtitle hidden"></div>
+    </div>
+
+    <!-- BOTTOM-LEFT: Frameless Auto-Fading Wrist ECG -->
+    <div id="hud-bottom-left" class="hidden">
+      <div id="ecg-panel" class="ecg-compact" data-tier="fine">
+        <canvas id="ecg-canvas" width="116" height="32"></canvas>
+        <div class="ecg-meta">
+          <span id="ecg-status-word" class="ecg-condition">FINE</span>
+          <strong id="ecg-hp-value" class="ecg-hp">100</strong>
+        </div>
+      </div>
+      <button type="button" id="btn-use-medgel" class="medgel-mini hidden" title="Press H to use Med-Gel (+55 HP)">
+        <kbd>H</kbd> <span id="medgel-count">+1</span>
+      </button>
+    </div>
+
+    <!-- BOTTOM-RIGHT: Frameless Condensed RE2R Ammo Counter -->
+    <div id="hud-bottom-right" class="hidden">
+      <div id="weapon-panel" class="weapon-compact" data-armed="false">
+        <div class="ammo-main-row">
+          <strong id="dart-count" class="ammo-digits">8</strong>
+          <span class="ammo-capacity">/ 18</span>
+          <div id="dart-pips" class="dart-pips" aria-hidden="true"></div>
+        </div>
+        <div class="weapon-micro-hints">
+          <span id="shove-indicator"><kbd>F</kbd> Kick</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2B. TOMB RAIDER CINEMATIC CAMERA FLYTHROUGH LETTERBOX                 -->
+  <!-- ===================================================================== -->
+  <aside id="cinema-letterbox" class="cinema-letterbox hidden" aria-live="polite">
+    <div class="cinema-bar-top">
+      <span id="cinema-kicker" class="cinema-kicker">TACTICAL ROOM OVERVIEW</span>
+      <div id="cinema-pips" class="cinema-pips" aria-hidden="true"></div>
+    </div>
+    <div class="cinema-bar-bottom">
+      <div class="cinema-caption-wrap">
+        <h3 id="cinema-title" class="cinema-title"></h3>
+        <p id="cinema-sub" class="cinema-sub"></p>
+      </div>
+      <span class="cinema-skip-hint"><kbd>SPACE</kbd> Skip</span>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- 3. MODAL LAYER: PAPER FILES, 1998 CRT, SIDE-DOCKED MECHANISMS & PAUSE -->
+  <!-- ===================================================================== -->
+  <div id="modal-layer" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="modal-host" class="modal-host"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 3B. CAMPAIGN SAVED / CLEAN EXIT ARCHIVAL LEDGER                       -->
+  <!-- ===================================================================== -->
+  <section id="exit-overlay" class="hidden" aria-label="Session Saved and Ended">
+    <div class="exit-card">
+      <div class="exit-kicker">D.D.L.S. ARCHIVAL RECORD &middot; PROGRESS SAVED</div>
+      <h2 class="exit-heading"><span class="re-accent">D</span>EA<span class="re-accent">D</span> <span class="re-accent">L</span>IVE<span class="re-accent">S</span> &ndash; SESSION SAVED</h2>
+      <p id="exit-summary-text" class="exit-summary-text">
+        Your cleared sub-levels and clinical evaluation ranks have been written to disk. Return to Chapter Select anytime or shut down the local server cleanly.
+      </p>
+      <div id="exit-progress-strip" class="exit-progress-strip"></div>
+      <div id="exit-actions-row" class="exit-actions-row">
+        <button type="button" id="btn-exit-back-menu" class="re-action-btn">
+          LEVEL SELECT (MAIN MENU)
+        </button>
+        <button type="button" id="btn-exit-kill-server" class="re-action-btn primary">
+          SHUT DOWN SERVER &amp; QUIT
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 4. OBSIDIAN & BONE-WHITE IN-WINDOW SOFTWARE CURSOR                    -->
+  <!-- ===================================================================== -->
+  <div id="virtual-cursor" class="virtual-cursor hidden" aria-hidden="true">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <path
+        d="M3.0 2.4L9.6 19.8L12.7 13.0L19.5 9.9L3.0 2.4Z"
+        fill="#0d0e11"
+        stroke="#f2f0eb"
+        stroke-width="1.65"
+        stroke-linejoin="round"
+      />
+    </svg>
+  </div>
+
+  <script type="module" src="./js/main.js?v=20261228gm3"></script>
+</body>
+</html>

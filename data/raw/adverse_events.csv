@@ -1,0 +1,128 @@
+ae_id,subject_id,event,severity,onset_day,drug_related
+AE-0001,SUBJ-001,Nausea,Mild,120,True
+AE-0002,SUBJ-004,Fatigue,Mild,127,False
+AE-0003,SUBJ-004,Elevated ALT,Mild,35,True
+AE-0004,SUBJ-005,Elevated ALT,Mild,27,True
+AE-0005,SUBJ-006,Headache,Mild,18,True
+AE-0006,SUBJ-007,Headache,Mild,70,False
+AE-0007,SUBJ-009,Nausea,Moderate,44,True
+AE-0008,SUBJ-011,Headache,Moderate,80,False
+AE-0009,SUBJ-012,Headache,Moderate,30,False
+AE-0010,SUBJ-013,Nausea,Mild,109,True
+AE-0011,SUBJ-014,Dizziness,Mild,69,False
+AE-0012,SUBJ-016,Fatigue,Moderate,42,False
+AE-0013,SUBJ-017,Headache,Mild,7,True
+AE-0014,SUBJ-021,Headache,Mild,12,False
+AE-0015,SUBJ-023,Dizziness,Mild,41,False
+AE-0016,SUBJ-025,Fatigue,Mild,91,False
+AE-0017,SUBJ-031,Nausea,Mild,18,True
+AE-0018,SUBJ-033,Fatigue,Mild,72,False
+AE-0019,SUBJ-037,Headache,Mild,41,False
+AE-0020,SUBJ-037,Fatigue,Mild,92,False
+AE-0021,SUBJ-038,Headache,Moderate,45,False
+AE-0022,SUBJ-041,Nausea,Mild,121,True
+AE-0023,SUBJ-043,Nausea,Mild,116,True
+AE-0024,SUBJ-043,Headache,Mild,138,False
+AE-0025,SUBJ-045,Nausea,Severe,60,True
+AE-0026,SUBJ-047,Fatigue,Mild,103,False
+AE-0027,SUBJ-048,Fatigue,Mild,38,False
+AE-0028,SUBJ-049,Fatigue,Moderate,40,False
+AE-0029,SUBJ-051,Headache,Mild,38,True
+AE-0030,SUBJ-053,Nausea,Mild,122,True
+AE-0031,SUBJ-057,Nausea,Moderate,121,True
+AE-0032,SUBJ-058,Fatigue,Moderate,100,False
+AE-0033,SUBJ-059,Fatigue,Moderate,18,False
+AE-0034,SUBJ-063,Nausea,Mild,134,True
+AE-0035,SUBJ-063,Nausea,Mild,93,True
+AE-0036,SUBJ-065,Nausea,Mild,111,True
+AE-0037,SUBJ-071,Nausea,Severe,86,True
+AE-0038,SUBJ-073,Elevated ALT,Mild,39,True
+AE-0039,SUBJ-075,Dizziness,Mild,86,False
+AE-0040,SUBJ-076,Fatigue,Mild,45,False
+AE-0041,SUBJ-078,Nausea,Mild,62,False
+AE-0042,SUBJ-079,Nausea,Moderate,80,True
+AE-0043,SUBJ-083,Nausea,Severe,127,True
+AE-0044,SUBJ-083,Headache,Mild,94,False
+AE-0045,SUBJ-085,Nausea,Moderate,70,True
+AE-0046,SUBJ-085,Headache,Mild,27,True
+AE-0047,SUBJ-089,Nausea,Moderate,137,True
+AE-0048,SUBJ-093,Nausea,Mild,88,True
+AE-0049,SUBJ-095,Nausea,Moderate,5,True
+AE-0050,SUBJ-099,Nausea,Mild,90,True
+AE-0051,SUBJ-100,Fatigue,Mild,132,True
+AE-0052,SUBJ-102,Nausea,Mild,11,False
+AE-0053,SUBJ-102,Fatigue,Mild,60,False
+AE-0054,SUBJ-103,Nausea,Mild,42,True
+AE-0055,SUBJ-109,Elevated ALT,Moderate,45,True
+AE-0056,SUBJ-112,Fatigue,Mild,12,False
+AE-0057,SUBJ-112,Fatigue,Moderate,26,False
+AE-0058,SUBJ-113,Nausea,Mild,69,True
+AE-0059,SUBJ-113,Elevated ALT,Mild,96,True
+AE-0060,SUBJ-114,Headache,Mild,101,False
+AE-0061,SUBJ-114,Fatigue,Mild,76,False
+AE-0062,SUBJ-115,Nausea,Moderate,4,True
+AE-0063,SUBJ-116,Dizziness,Mild,48,False
+AE-0064,SUBJ-118,Headache,Mild,113,False
+AE-0065,SUBJ-118,Headache,Moderate,41,False
+AE-0066,SUBJ-119,Headache,Mild,23,False
+AE-0067,SUBJ-123,Fatigue,Mild,67,False
+AE-0068,SUBJ-126,Dizziness,Mild,137,False
+AE-0069,SUBJ-127,Nausea,Mild,112,True
+AE-0070,SUBJ-132,Headache,Moderate,95,False
+AE-0071,SUBJ-134,Dizziness,Moderate,84,False
+AE-0072,SUBJ-135,Headache,Severe,55,True
+AE-0073,SUBJ-138,Headache,Mild,79,False
+AE-0074,SUBJ-141,Elevated ALT,Mild,99,True
+AE-0075,SUBJ-141,Fatigue,Moderate,102,True
+AE-0076,SUBJ-143,Elevated ALT,Mild,15,True
+AE-0077,SUBJ-147,Headache,Mild,114,False
+AE-0078,SUBJ-147,Nausea,Mild,109,True
+AE-0079,SUBJ-149,Elevated ALT,Mild,31,True
+AE-0080,SUBJ-150,Fatigue,Mild,138,False
+AE-0081,SUBJ-151,Nausea,Mild,58,True
+AE-0082,SUBJ-151,Dizziness,Mild,33,True
+AE-0083,SUBJ-155,Nausea,Mild,73,True
+AE-0084,SUBJ-155,Nausea,Mild,97,True
+AE-0085,SUBJ-161,Fatigue,Mild,139,False
+AE-0086,SUBJ-169,Nausea,Moderate,59,True
+AE-0087,SUBJ-171,Nausea,Mild,82,True
+AE-0088,SUBJ-171,Headache,Moderate,60,False
+AE-0089,SUBJ-174,Headache,Mild,9,False
+AE-0090,SUBJ-177,Elevated ALT,Mild,114,True
+AE-0091,SUBJ-177,Nausea,Moderate,54,True
+AE-0092,SUBJ-182,Nausea,Mild,70,False
+AE-0093,SUBJ-182,Fatigue,Mild,120,True
+AE-0094,SUBJ-187,Headache,Mild,27,False
+AE-0095,SUBJ-187,Nausea,Moderate,93,False
+AE-0096,SUBJ-189,Dizziness,Mild,5,True
+AE-0097,SUBJ-190,Fatigue,Mild,132,False
+AE-0098,SUBJ-193,Nausea,Mild,41,False
+AE-0099,SUBJ-193,Headache,Mild,136,False
+AE-0100,SUBJ-194,Fatigue,Mild,80,False
+AE-0101,SUBJ-199,Headache,Severe,33,True
+AE-0102,SUBJ-201,Fatigue,Mild,37,False
+AE-0103,SUBJ-204,Headache,Mild,16,False
+AE-0104,SUBJ-204,Fatigue,Mild,21,False
+AE-0105,SUBJ-205,Nausea,Mild,20,True
+AE-0106,SUBJ-205,Fatigue,Moderate,35,False
+AE-0107,SUBJ-206,Dizziness,Mild,110,False
+AE-0108,SUBJ-209,Fatigue,Mild,13,False
+AE-0109,SUBJ-209,Fatigue,Mild,122,False
+AE-0110,SUBJ-210,Headache,Mild,134,False
+AE-0111,SUBJ-211,Dizziness,Mild,87,False
+AE-0112,SUBJ-213,Dizziness,Moderate,120,False
+AE-0113,SUBJ-213,Nausea,Moderate,27,False
+AE-0114,SUBJ-215,Dizziness,Mild,7,False
+AE-0115,SUBJ-215,Dizziness,Mild,52,False
+AE-0116,SUBJ-218,Fatigue,Moderate,55,False
+AE-0117,SUBJ-218,Headache,Moderate,82,True
+AE-0118,SUBJ-221,Fatigue,Mild,109,False
+AE-0119,SUBJ-221,Headache,Moderate,46,True
+AE-0120,SUBJ-226,Headache,Mild,75,True
+AE-0121,SUBJ-226,Headache,Moderate,11,False
+AE-0122,SUBJ-227,Fatigue,Mild,16,False
+AE-0123,SUBJ-233,Headache,Moderate,97,False
+AE-0124,SUBJ-236,Elevated ALT,Mild,71,True
+AE-0125,SUBJ-238,Elevated ALT,Moderate,112,True
+AE-0126,SUBJ-238,Headache,Moderate,100,False
+AE-0127,SUBJ-240,Elevated ALT,Moderate,91,True
