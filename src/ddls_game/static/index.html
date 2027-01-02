@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DEAD LIVES // Data-Driven Life Sciences &middot; Clinical Trial Outbreak</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%23050608' stroke='%23a61c24' stroke-width='3'/%3E%3Cpath d='M8 34h12l5-14 8 26 6-18 5 6h12' fill='none' stroke='%23cc2936' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="./css/game.css?v=20261228gm3" />
+  <link rel="stylesheet" href="./css/game.css?v=20270102valve5" />
 </head>
 <body>
   <!-- 3D WebGL Viewport (Continuous Hardware PointerLock + Diegetic Software Cursor) -->
@@ -13,6 +13,10 @@
     <canvas id="game-canvas" tabindex="0" aria-label="DEAD LIVES 3D Viewport"></canvas>
     <div id="damage-flash" aria-hidden="true"></div>
     <div id="heal-flash" aria-hidden="true"></div>
+    <div id="knockout-overlay" class="knockout-overlay hidden" aria-hidden="true">
+      <div class="ko-caption">&ldquo;Lights out, rookie. Time for your final clinical audit...&rdquo;</div>
+      <div class="ko-speaker">&ndash; WADA ONG</div>
+    </div>
     <div id="crt-scanlines" aria-hidden="true"></div>
   </div>
 
@@ -25,7 +29,7 @@
       <h1 class="re-logo"><span class="re-accent">D</span>EA<span class="re-accent">D</span> <span class="re-accent">L</span>IVE<span class="re-accent">S</span></h1>
       <div class="re-franchise-sub">DATA-DRIVEN LIFE SCIENCES &middot; CLINICAL TRIAL OUTBREAK</div>
       <div id="title-episode-sub" class="re-sub">PRECINCT 04: FIRST DAY GONE WRONG</div>
-      <div id="title-save-pill" class="title-save-pill hidden">ARCHIVAL RECORD &middot; 0/4 FLOORS CLEARED</div>
+      <div id="title-save-pill" class="title-save-pill hidden">ARCHIVAL RECORD &middot; 0/7 FLOORS CLEARED</div>
 
       <div class="episode-selector-grid" role="tablist" aria-label="Select Episode">
         <button type="button" class="ep-select-card active" data-select-ep="1">
@@ -60,6 +64,30 @@
           </div>
           <span class="ep-card-rank hidden" data-ep-rank="4"></span>
         </button>
+        <button type="button" class="ep-select-card" data-select-ep="5">
+          <div class="ep-card-main">
+            <span class="ep-card-num">05 &middot; B5</span>
+            <strong class="ep-card-title">BIOREACTOR B5</strong>
+            <span class="ep-card-sub">ML &amp; QA &middot; 0.952 Mirage &amp; Model Ladder</span>
+          </div>
+          <span class="ep-card-rank hidden" data-ep-rank="5"></span>
+        </button>
+        <button type="button" class="ep-select-card" data-select-ep="6">
+          <div class="ep-card-main">
+            <span class="ep-card-num">06 &middot; B6</span>
+            <strong class="ep-card-title">NEURAL ARCHIVE B6</strong>
+            <span class="ep-card-sub">Biomedical AI &middot; Hybrid RAG &amp; ABS-008</span>
+          </div>
+          <span class="ep-card-rank hidden" data-ep-rank="6"></span>
+        </button>
+        <button type="button" class="ep-select-card" data-select-ep="7">
+          <div class="ep-card-main">
+            <span class="ep-card-num">07 &middot; B7</span>
+            <strong class="ep-card-title">INTERROGATION B7</strong>
+            <span class="ep-card-sub">Finale &middot; Wada Ong &amp; Dawn Reveal</span>
+          </div>
+          <span class="ep-card-rank hidden" data-ep-rank="7"></span>
+        </button>
       </div>
 
       <div class="title-cta-row">
@@ -77,7 +105,7 @@
       <div class="starter-keys-line">
         <span><kbd>WASD</kbd> Move</span>
         <span class="dot-sep">&middot;</span>
-        <span><kbd>Mouse</kbd> Aim</span>
+        <span><kbd>RMB</kbd> Aim</span>
         <span class="dot-sep">&middot;</span>
         <span><kbd>LMB</kbd> Shoot</span>
         <span class="dot-sep">&middot;</span>
@@ -149,6 +177,13 @@
         <div id="pickup-showcase-title" class="pickup-showcase-title"></div>
         <div id="pickup-showcase-rule" class="pickup-showcase-rule"></div>
       </div>
+    </aside>
+
+    <!-- FORTNITE-STYLE PRESTIGE MILESTONE SPLASH BANNER (SECRET ROOMS & PATIENT COHORT) -->
+    <aside id="milestone-banner" class="milestone-banner hidden" data-theme="secret" aria-live="assertive">
+      <div id="mb-kicker" class="mb-ribbon-kicker"></div>
+      <div id="mb-headline" class="mb-headline"></div>
+      <div id="mb-subcopy" class="mb-subcopy"></div>
     </aside>
 
     <!-- TOP-RIGHT: Preserved in DOM, hidden during active 3D play ([C] & [P]/[ESC] active via keyboard) -->
@@ -282,6 +317,6 @@
     </svg>
   </div>
 
-  <script type="module" src="./js/main.js?v=20261228gm3"></script>
+  <script type="module" src="./js/main.js?v=20270102valve5"></script>
 </body>
 </html>

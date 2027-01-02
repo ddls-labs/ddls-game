@@ -15,8 +15,8 @@ import {
  *  1. Broken 3-Shaft Brass Lockdrive Motor in the Grand Rotunda – requires scavenging &
  *     physically slotting 3 concentric reproducibility parts (Seed-42 Brass Cog, uv.lock
  *     Hardened Sprocket, Container Titanium Flywheel).
- *  2. Tomb Raider Counterweight Foundry (West Wing) – turn the Brass Clutch Wheel to expose
- *     the overhead Red Brass Shear-Pin, then SHOOT the pin across the pit to drop the vault gate!
+ *  2. Tomb Raider Counterweight Foundry (West Wing) – lock the Brass Clutch Wheel (Seed = 42)
+ *     to immediately lift the iron vault portcullis and claim the Seed-42 Brass Cog!
  *  3. Boiler One-Way Pipe Puzzle (East Wing) – turn 3 physical brass pipe valves to enforce
  *     immutable `data/raw/ -> src/ -> data/processed/` flow and pop open the Flywheel Bell.
  *  4. THE MR. X TRENCHCOAT CORRIDOR SET-PIECE (North Corridor) – a burning barricade blocks
@@ -46,8 +46,8 @@ const ZONES = {
   WEST_FOUNDRY: makeZoneDescriptor(
     2,
     "ep2_zone_2_foundry",
-    "WEST WING // CRYO-GEAR FOUNDRY & SHEAR-PIN PIT",
-    "Turn Clutch Wheel & Shoot Red Shear-Pin for Seed-42 Gear",
+    "WEST WING // CRYO-GEAR FOUNDRY",
+    "Lock Seed-42 Clutch Wheel to Lift Vault Portcullis",
     true
   ),
   EAST_BOILER: makeZoneDescriptor(
@@ -87,6 +87,7 @@ export function buildLevel2World(scene, textures = {}, makeSignTexture = null) {
     makeMat,
     makeBasicMat,
     makeStdMat,
+    makeSectionDoorMat,
     resolveTex,
     addCollider,
     addBox,
@@ -95,7 +96,6 @@ export function buildLevel2World(scene, textures = {}, makeSignTexture = null) {
     attachDiegeticCallout,
     registerInteractable,
     addCryoBarrel,
-    addShootableLock,
     addBreakableSecret,
     addPickupAmmo,
     addPickupMed,
@@ -267,6 +267,7 @@ export function buildLevel2World(scene, textures = {}, makeSignTexture = null) {
   addBox(0.36, 4.4, 6.0, -9.18, 2.2, -1.0, brickWallMat, { collide: true });
   addBox(0.36, 4.4, 8.0, -9.18, 2.2, 10.0, brickWallMat, { collide: true });
   addBox(0.36, 0.9, 4.0, -9.18, 3.95, 4.0, brickWallMat);
+  addBox(0.44, 0.3, 4.04, -9.18, -0.15, 4.0, stoneFloorMat, { name: "z1_west_threshold" });
   addSign(
     2.6,
     0.52,
@@ -285,6 +286,8 @@ export function buildLevel2World(scene, textures = {}, makeSignTexture = null) {
   addBox(0.36, 4.4, 1.6, 9.18, 2.2, 13.2, brickWallMat, { collide: true });
   addBox(0.36, 0.9, 4.0, 9.18, 3.95, 2.0, brickWallMat); // Boiler doorway lintel
   addBox(0.36, 1.4, 2.4, 9.18, 3.7, 11.2, brickWallMat); // Secret wall lintel (y: 3.0..4.4)
+  addBox(0.44, 0.3, 4.04, 9.18, -0.15, 2.0, stoneFloorMat, { name: "z1_east_threshold" });
+  addBox(0.44, 0.3, 2.44, 9.18, -0.15, 11.2, stoneFloorMat, { name: "z1_secret_threshold" });
   addSign(
     2.6,
     0.52,
@@ -307,6 +310,82 @@ export function buildLevel2World(scene, textures = {}, makeSignTexture = null) {
     "UV.LOCK SPROCKET & B3 DESCENT",
     { style: "wood_header" }
   );
+
+  // Physical Sliding Wing Bulkhead Doors (Zero "Step X First" Refusals!)
+  const makeEp2SignTex = (title, sub, opts = {}) => {
+    if (typeof makeSignTexture === "function") {
+      const t = makeSignTexture(title, sub, opts);
+      kit.preloadTextures.push(t);
+      return t;
+    }
+    const probe = addSign(1.0, 0.4, 0, -90, 0, 0, title, sub, opts);
+    worldGroup.remove(probe.group);
+    return probe.tex;
+  };
+
+  // East Boiler Doorway (x = 9.18, z: 0.0..4.0, y: 0..3.05)
+  const sectionDoorMat = kit.materials.sectionDoorMat;
+  const leafDoorMat = makeSectionDoorMat(1, 2);
+  const eastBoilerDoor = addBox(0.2, 3.01, 3.92, 9.18, 1.525, 2.0, sectionDoorMat, {
+    name: "eastBoilerDoor",
+  });
+  const eastBoilerDoorCol = addCollider(8.98, 9.38, 0, 3.05, 0.0, 4.0, "eastBoilerDoorCol", true);
+  let eastBoilerOpen = false;
+  let eastBoilerDoorAnim = 0;
+
+  const eastBoilerLockedTex = makeEp2SignTex(
+    "EAST BOILER: LOCKED – COLLECT WEST SEED-42 GEAR FIRST",
+    "LOCK WEST FOUNDRY CLUTCH WHEEL TO OPEN",
+    { style: "led_matrix", accent: "#d64045", width: 960, height: 256 }
+  );
+  const eastBoilerOpenTex = makeEp2SignTex(
+    "EAST BOILER OPEN ->",
+    "ALIGN 3 ONE-WAY PIPELINE VALVES",
+    { style: "led_matrix", accent: "#52b788", width: 960, height: 256 }
+  );
+  const eastBoilerPlaque = addSign(
+    2.4,
+    0.46,
+    8.92,
+    2.15,
+    5.45,
+    -Math.PI * 0.5,
+    "EAST BOILER: LOCKED – COLLECT WEST SEED-42 GEAR FIRST",
+    "LOCK WEST FOUNDRY CLUTCH WHEEL TO OPEN",
+    { style: "led_matrix", accent: "#d64045", thin: true, noHood: true }
+  );
+  eastBoilerPlaque.setTexture(eastBoilerLockedTex);
+
+  // North Corridor Entrance (z = -4.18, x: -3.2..3.2, y: 0..3.15)
+  const northArchiveGate = addBox(6.32, 3.11, 0.2, 0, 1.575, -4.18, makeSectionDoorMat(3, 2), {
+    name: "northArchiveGate",
+  });
+  const northArchiveGateCol = addCollider(-3.2, 3.2, 0, 3.15, -4.38, -3.98, "northArchiveGateCol", true);
+  let northArchiveOpen = false;
+  let northArchiveGateAnim = 0;
+
+  const northArchiveLockedTex = makeEp2SignTex(
+    "NORTH ARCHIVE: LOCKED – COLLECT EAST DOCKER GEAR FIRST",
+    "COMPLETE EAST BOILER PIPELINE TO OPEN",
+    { style: "led_matrix", accent: "#d64045", width: 960, height: 256 }
+  );
+  const northArchiveOpenTex = makeEp2SignTex(
+    "NORTH ARCHIVE OPEN ↑",
+    "PROCEED TO LOCKFILE VAULT",
+    { style: "led_matrix", accent: "#52b788", width: 960, height: 256 }
+  );
+  const northArchivePlaque = addSign(
+    2.6,
+    0.46,
+    -5.2,
+    2.15,
+    -3.92,
+    0,
+    "NORTH ARCHIVE: LOCKED – COLLECT EAST DOCKER GEAR FIRST",
+    "COMPLETE EAST BOILER PIPELINE TO OPEN",
+    { style: "led_matrix", accent: "#d64045", thin: true, noHood: true }
+  );
+  northArchivePlaque.setTexture(northArchiveLockedTex);
 
   // =========================================================================
   // ZONE 5 – HIDDEN TOMB RAIDER CRACKED-WALL SECRET VAULT (x: 9.36..14.8, z: 9.0..13.4)
@@ -373,6 +452,8 @@ export function buildLevel2World(scene, textures = {}, makeSignTexture = null) {
     container: false,
   };
   let consoleSolved = false;
+  let motorJammedOnce = false;
+  let decoyJamTimer = 0;
 
   // Raised machinery plinth + iron housing + brass columns & empty gear rings!
   addBox(3.8, 0.36, 2.6, 0, 0.18, 4.2, darkIronMat, { collide: true, name: "lockdrive_plinth" });
@@ -421,6 +502,19 @@ export function buildLevel2World(scene, textures = {}, makeSignTexture = null) {
     kit.prewarmObjects.push(gearMesh);
     mountedGearMeshes[sp.key] = gearMesh;
   }
+
+  // Prewarmed crimson-rusted decoy jam gear on center axle (flashes & shakes violently if pip freeze is slotted!)
+  const decoyJamMesh = build3DGearProp(makeStdMat, {
+    radius: 0.29,
+    color: 0xc2410c,
+    hubColor: 0xef4444,
+    roughness: 0.78,
+    emissiveIntensity: 0.35,
+  });
+  decoyJamMesh.position.set(0.0, 1.48, 4.578);
+  decoyJamMesh.visible = false;
+  worldGroup.add(decoyJamMesh);
+  kit.prewarmObjects.push(decoyJamMesh);
 
   const motorSign = addSign(
     2.7,
@@ -490,7 +584,7 @@ export function buildLevel2World(scene, textures = {}, makeSignTexture = null) {
   });
 
   // =========================================================================
-  // ZONE 2 – WEST CRYO-GEAR FOUNDRY: CLUTCH WHEEL + SHOOTABLE SHEAR-PIN!
+  // ZONE 2 – WEST CRYO-GEAR FOUNDRY: SEED-42 CLUTCH WHEEL & PORTCULLIS!
   // (x: -21.0..-9.36, z: -2.0..10.0, y: 0..3.8)
   // =========================================================================
   addBox(11.64, 0.3, 12.0, -15.18, -0.15, 4.0, metalFloorMat, { name: "z2_floor" });
@@ -550,37 +644,12 @@ export function buildLevel2World(scene, textures = {}, makeSignTexture = null) {
       badge: "REPRODUCIBILITY LOCK #1",
       status: "Freezes random coin flips & patient splits so every run picks the exact same IDs.",
       lines: [
-        "Turn the Foundry Clutch Wheel and shoot the Red Shear-Pin above the cage to lift the bars!",
+        "Lock the Foundry Clutch Wheel (Seed = 42) to lift the iron cage portcullis!",
       ],
     },
   });
 
-  // Shootable Overhead Counterweight Shear-Pin above cage (x: -18.5, y: 2.75, z: 1.45)
-  const foundryShearPin = addShootableLock({
-    id: "ep2_foundry_shearpin",
-    x: -18.5,
-    y: 2.82,
-    z: 1.45,
-    title: "CAGE COUNTERWEIGHT PIN",
-    badgeLine1: "[!] SHOOT SHEAR-PIN",
-    badgeLine2: "LIFTS SEED-42 VAULT GRATE",
-    reticleLabel: "SHOOT: BREAK SHEAR PIN",
-    enabled: false,
-    onBroken: () => {
-      portcullisOpen = true;
-      portcullisCol.enabled = false;
-      gear1Pickup.enabled = true;
-      gear1Pickup.active = true;
-      gear1Callout.updateLabel({
-        icon: "gear",
-        title: "GEAR 1: SEED=42 COG",
-        subtitle: "[E] TAKE GEAR 1/3",
-        accent: "#4ade80",
-      });
-    },
-  });
-
-  // Brass Clutch Wheel on South-West Foundry Stand (x = -14.8, z = 7.4) – exposes the Shear-Pin!
+  // Brass Clutch Wheel on South-West Foundry Stand (x = -14.8, z = 7.4) – lifts the Iron Cage Portcullis!
   addBox(0.7, 1.05, 0.7, -14.8, 0.525, 7.4, darkIronMat, { collide: true });
   const clutchWheelMesh = buildSpokedWheelProp(makeStdMat, { radius: 0.38, color: 0xf59e0b });
   clutchWheelMesh.position.set(-14.8, 1.12, 6.98);
@@ -591,7 +660,7 @@ export function buildLevel2World(scene, textures = {}, makeSignTexture = null) {
   const clutchCallout = attachDiegeticCallout(clutchAnchor, {
     icon: "wheel",
     title: "FOUNDRY CLUTCH WHEEL",
-    subtitle: "[E] EXPOSE SHEAR-PIN",
+    subtitle: "[E] LOCK SEED=42",
     accent: "#38bdf8",
     y: 0.58,
   });
@@ -613,7 +682,7 @@ export function buildLevel2World(scene, textures = {}, makeSignTexture = null) {
     9.92,
     Math.PI,
     "FOUNDRY SAMPLER MECHANISM",
-    "1. LOCK SEED=42 SAMPLER  ·  2. SHOOT RED SHEAR-PIN",
+    "LOCK SEED=42 CLUTCH WHEEL TO LIFT IRON CAGE",
     { style: "industrial_placard" }
   );
 
@@ -893,7 +962,7 @@ export function buildLevel2World(scene, textures = {}, makeSignTexture = null) {
   worldGroup.add(gear3Prop);
   const gear3Callout = attachDiegeticCallout(gear3Prop, {
     icon: "gear",
-    title: "GEAR 3: DOCKER FLYWHEEL",
+    title: "GEAR 2: DOCKER FLYWHEEL",
     subtitle: "FIX 3 RED PIPES FIRST",
     accent: "#38bdf8",
     ringColor: 0x38bdf8,
@@ -904,8 +973,8 @@ export function buildLevel2World(scene, textures = {}, makeSignTexture = null) {
     id: "ep2_gear_container",
     type: "pickup_gear",
     gearKind: "container",
-    title: "Gear 3/3: Docker Container Flywheel",
-    prompt: "Take Gear 3/3: Docker Container Flywheel",
+    title: "Gear 2/3: Docker Container Flywheel",
+    prompt: "Take Gear 2/3: Docker Container Flywheel",
     position: new THREE.Vector3(14.5, 1.4, 2.5),
     mesh: gear3Prop,
     pickupVisual: gear3Prop,
@@ -955,12 +1024,16 @@ export function buildLevel2World(scene, textures = {}, makeSignTexture = null) {
   addBox(1.8, 0.55, 0.65, -0.5, 1.44, 0.05, copperMat, { parent: barricadeGroup, rotZ: 0.14 });
   addBox(0.95, 0.18, 0.45, 0.7, 1.26, 0, amberGlowMat, { parent: barricadeGroup });
   const barricadeCol = addCollider(-3.2, 3.2, 0, 2.5, -10.4, -9.2, "ep2_mrx_barricade", true);
+  // Solid collider activated once Mr. X shoves the wreckage pile against the West Corridor Wall!
+  const shovedBarricadeCol = addCollider(-3.22, -1.18, 0, 2.2, -12.05, -8.65, "ep2_shoved_barricade_col", false);
 
-  // THE 2.35-METER TRENCHCOAT STALKER ("MR. X-04") RIG!
+  // THE 2.35-METER TRENCHCOAT STALKER ("MR. X-04") RIG + LIVE PHYSICAL COLLIDERS!
   const mrXRig = buildTrenchcoatTyrantRig(makeMat, makeBasicMat, makeStdMat);
   mrXRig.group.position.set(0, 0, -13.6);
   mrXRig.group.rotation.y = 0; // Facing +Z toward Leon!
   worldGroup.add(mrXRig.group);
+  const mrXBodyCol = addCollider(-0.54, 0.54, 0, 2.38, -14.14, -13.06, "ep2_mrx_body_col", true);
+  const mrXHallGateCol = addCollider(-3.2, 3.2, 0, 2.5, -14.1, -13.1, "ep2_mrx_hall_gate", true);
 
   // State machine for Mr. X Corridor Set-Piece:
   // "waiting" -> "shoving" (0..1.35s) -> "marching" (1.35..2.85s) -> "auditing" -> "resolved"
@@ -1002,21 +1075,94 @@ export function buildLevel2World(scene, textures = {}, makeSignTexture = null) {
     ],
   });
 
-  // Framed Doorway Header Sign mounted cleanly on the Vault Entry Lintel (zero floating banner, zero duplicate back-wall plaques!)
+  // Framed Doorway Header Sign mounted cleanly on the Vault Entry Lintel
   addSign(
-    3.2,
-    0.48,
+    3.8,
+    0.5,
     0,
     3.41,
     -14.94,
     0,
-    "LOCKFILE VAULT – CHOOSE WISELY",
+    "COUNTERWEIGHT INTERLOCK: TAKING 1 SPROCKET SEALS THE OTHER!",
     "ONE SPROCKET FITS ALL OS · ONE JAMS THE MOTOR",
     { style: "brass_engraved", thin: true }
   );
 
-  // Left Pedestal: Decoy Rusted `pip freeze > requirements.txt` Cog (zero back-wall sign duplication!)
+  // Valve Pneumatic Overhead Balance Pipe & Armored Glass Containment Bells (x: -2.5..2.5, y = 2.75, z = -19.2)
+  const balancePipeHoriz = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.075, 0.075, 5.0, 12),
+    brassMat
+  );
+  balancePipeHoriz.rotation.z = Math.PI * 0.5;
+  balancePipeHoriz.position.set(0, 2.75, -19.2);
+  worldGroup.add(balancePipeHoriz);
+
+  for (const bx of [-2.5, 2.5]) {
+    const joint = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), copperMat);
+    joint.position.set(bx, 2.75, -19.2);
+    worldGroup.add(joint);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.65, 10), brassMat);
+    stem.position.set(bx, 2.425, -19.2);
+    worldGroup.add(stem);
+  }
+
+  function buildArmoredVaultBell(bx, bz, name) {
+    const bell = new THREE.Group();
+    bell.name = name;
+    bell.position.set(bx, 2.48, bz);
+    const dome = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.54, 1.04, 14), glassMat);
+    bell.add(dome);
+    const topCap = new THREE.Mesh(new THREE.CylinderGeometry(0.57, 0.57, 0.09, 14), brassMat);
+    topCap.position.y = 0.54;
+    bell.add(topCap);
+    const botRim = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.04, 8, 16), darkIronMat);
+    botRim.rotation.x = Math.PI * 0.5;
+    botRim.position.y = -0.52;
+    bell.add(botRim);
+    worldGroup.add(bell);
+    return bell;
+  }
+
+  const leftVaultBell = buildArmoredVaultBell(-2.5, -19.2, "leftVaultBell");
+  const rightVaultBell = buildArmoredVaultBell(2.5, -19.2, "rightVaultBell");
+  let leftBellClosed = false;
+  let rightBellClosed = false;
+
+  // Quarantine Maintenance Pod in North Vault SW corner (x: -6.15..-4.15, z: -16.8..-15.4)
+  addBox(0.14, 2.6, 1.4, -4.22, 1.3, -16.1, darkIronMat, { collide: true, colliderId: "jamPodEastWall" });
+  addBox(2.0, 0.14, 1.4, -5.15, 2.67, -16.1, darkIronMat);
+  const jamPodDoor = addBox(1.86, 2.54, 0.12, -5.15, 1.29, -16.8, leafDoorMat, {
+    name: "jamPodDoor",
+  });
+  const jamPodCol = addCollider(-6.15, -4.15, 0, 2.65, -16.92, -16.68, "jamPodCol", true);
+  let jamPodOpen = false;
+  let jamPodAnim = 0;
+
+  addSign(
+    1.55,
+    0.36,
+    -5.15,
+    2.96,
+    -16.72,
+    Math.PI,
+    "QUARANTINE POD // DRIFT CONTAINMENT",
+    "SEALED UNLESS MOTOR BACKFIRES",
+    { style: "hazard_stencil", thin: true }
+  );
+
+  // Left Pedestal: Decoy Rusted `pip freeze > requirements.txt` Cog
   addBox(1.0, 0.92, 1.0, -2.5, 0.46, -19.2, darkIronMat, { collide: true });
+  addSign(
+    1.55,
+    0.42,
+    -2.5,
+    0.58,
+    -18.67,
+    0,
+    "SPROCKET A: pip freeze",
+    "LOCAL MACOS DUMP · NO SHA-256",
+    { style: "brass_plate", thin: true, singleSided: true }
+  );
   const decoyGearProp = new THREE.Group();
   decoyGearProp.position.set(-2.5, 1.38, -19.2);
   decoyGearProp.add(
@@ -1031,19 +1177,19 @@ export function buildLevel2World(scene, textures = {}, makeSignTexture = null) {
   worldGroup.add(decoyGearProp);
   const decoyCallout = attachDiegeticCallout(decoyGearProp, {
     icon: "gear",
-    title: "pip freeze (Unpinned Local Dump)",
+    title: "SPROCKET A: pip freeze",
     subtitle: "[E] TAKE PART",
     accent: "#f97316",
     ringColor: 0xf97316,
     ringY: -0.44,
     y: 0.62,
   });
-  registerInteractable({
+  const decoyGearItem = registerInteractable({
     id: "ep2_gear_pipfreeze_decoy",
     type: "pickup_gear",
     gearKind: "pipfreeze_decoy",
-    title: "Rusted Decoy Cog (pip freeze > requirements.txt)",
-    prompt: "Take Rusted Cog: pip freeze (Unpinned Local Dump)",
+    title: "Sprocket A: pip freeze > requirements.txt (Local Dump)",
+    prompt: "Take Sprocket A: pip freeze (Local macOS Dump)",
     position: new THREE.Vector3(-2.5, 1.38, -19.2),
     mesh: decoyGearProp,
     pickupVisual: decoyGearProp,
@@ -1052,8 +1198,19 @@ export function buildLevel2World(scene, textures = {}, makeSignTexture = null) {
     radius: 2.3,
   });
 
-  // Right Pedestal: True Hardened `uv.lock` Sprocket (zero back-wall sign duplication!)
+  // Right Pedestal: True Hardened `uv.lock` Sprocket
   addBox(1.0, 0.92, 1.0, 2.5, 0.46, -19.2, darkIronMat, { collide: true });
+  addSign(
+    1.55,
+    0.42,
+    2.5,
+    0.58,
+    -18.67,
+    0,
+    "SPROCKET B: uv.lock",
+    "PINNED CROSS-OS SHA-256 HASHES",
+    { style: "brass_plate", thin: true, singleSided: true }
+  );
   const uvGearProp = new THREE.Group();
   uvGearProp.position.set(2.5, 1.38, -19.2);
   uvGearProp.add(
@@ -1067,19 +1224,19 @@ export function buildLevel2World(scene, textures = {}, makeSignTexture = null) {
   worldGroup.add(uvGearProp);
   const uvCallout = attachDiegeticCallout(uvGearProp, {
     icon: "gear",
-    title: "uv.lock (Pinned Cross-OS Hashes)",
-    subtitle: "[E] TAKE GEAR 2/3",
+    title: "SPROCKET B: uv.lock",
+    subtitle: "[E] TAKE PART",
     accent: "#34d399",
     ringColor: 0x34d399,
     ringY: -0.44,
     y: 0.62,
   });
-  registerInteractable({
+  const uvGearItem = registerInteractable({
     id: "ep2_gear_uvlock",
     type: "pickup_gear",
     gearKind: "uvlock",
-    title: "Gear 2/3: uv.lock Cross-Platform Sprocket",
-    prompt: "Take Gear 2/3: uv.lock (Pinned Cross-OS Hashes)",
+    title: "Sprocket B: uv.lock Cross-Platform Lockfile",
+    prompt: "Take Sprocket B: uv.lock (Pinned Cross-OS Hashes)",
     position: new THREE.Vector3(2.5, 1.38, -19.2),
     mesh: uvGearProp,
     pickupVisual: uvGearProp,
@@ -1088,7 +1245,8 @@ export function buildLevel2World(scene, textures = {}, makeSignTexture = null) {
     radius: 2.3,
   });
 
-  addPickupAmmo("ep2_vault_ammo", -5.2, 0.02, -18.5, 5);
+  addBox(0.92, 0.72, 0.76, -5.2, 0.36, -18.5, woodBenchMat, { collide: true, colliderId: "ep2_vault_ammo_crate" });
+  addPickupAmmo("ep2_vault_ammo", -5.2, 0.76, -18.5, 5);
 
   // Detective Breadcrumb #1: InfoSec Firewall Alert pointing to the rogue laptop on B4!
   addBox(1.0, 0.84, 1.4, 5.1, 0.42, -18.4, woodBenchMat, { collide: true });
@@ -1132,9 +1290,13 @@ export function buildLevel2World(scene, textures = {}, makeSignTexture = null) {
   addBox(0.36, 3.2, 5.14, -2.98, 1.6, -24.93, steelWallMat, { collide: true });
   addBox(0.36, 3.2, 5.14, 2.98, 1.6, -24.93, steelWallMat, { collide: true });
 
-  // Sliding Twin Brass Bulkhead Doors at z = -22.18 (strictly disjoint from side walls x = ±2.20 and floor y = 0.00!)
-  const bulkheadLeft = addBox(2.16, 2.93, 0.24, -1.09, 1.485, -22.18, brassMat);
-  const bulkheadRight = addBox(2.16, 2.93, 0.24, 1.09, 1.485, -22.18, brassMat);
+  // Sliding Twin Steel Bulkhead Doors at z = -22.18 (strictly disjoint from side walls x = ±2.20 and floor y = 0.00!)
+  const bulkheadLeft = addBox(2.16, 2.93, 0.24, -1.09, 1.485, -22.18, leafDoorMat, {
+    name: "ep2_bulkhead_left",
+  });
+  const bulkheadRight = addBox(2.16, 2.93, 0.24, 1.09, 1.485, -22.18, leafDoorMat, {
+    name: "ep2_bulkhead_right",
+  });
   const bulkheadCol = addCollider(-2.4, 2.4, 0, 3.1, -22.4, -21.95, "ep2_b3_bulkhead", true);
   let bulkheadAnim = 0;
 
@@ -1230,6 +1392,24 @@ export function buildLevel2World(scene, textures = {}, makeSignTexture = null) {
         badge: "INFECTED HOSTILE",
         status: "Mutated by unpinned package drift! Headshot or [F] kick back.",
         lines: ["Guards the Clean-Room Lockfile Vault – tranquilize before choosing your sprocket!"],
+        hint: "Aim for headshots or kick [F] to stagger.",
+      },
+    },
+    {
+      id: "ep2_stalker_drift_ambush",
+      kind: "stalker",
+      title: "Dependency Drift Stalker",
+      x: -5.1,
+      z: -16.1,
+      yaw: Math.PI,
+      zoneId: ZONES.NORTH_CORRIDOR.id,
+      patrolA: new THREE.Vector3(-5.1, 0, -16.1),
+      patrolB: new THREE.Vector3(-0.5, 0, -17.5),
+      readout: {
+        title: "DEPENDENCY DRIFT STALKER",
+        badge: "QUARANTINE AMBUSH HOSTILE",
+        status: "Released when pip freeze jammed the Lockdrive Motor! Headshot or [F] kick.",
+        lines: ["Burst out of the North Vault Maintenance Pod after motor backfire!"],
         hint: "Aim for headshots or kick [F] to stagger.",
       },
     },
@@ -1352,18 +1532,6 @@ export function buildLevel2World(scene, textures = {}, makeSignTexture = null) {
           hudBadgeOk: false,
         };
       }
-      if (!portcullisOpen) {
-        return {
-          step: 1,
-          title: "Step 1/6 (West Foundry): Shoot the glowing Red Pin above the cage [LMB]",
-          wayfinderLabel: "SHOOT PIN",
-          x: -18.5,
-          y: 2.8,
-          z: 1.45,
-          hudBadgeText: `GEARS ${installedCount}/3`,
-          hudBadgeOk: false,
-        };
-      }
       return {
         step: 1,
         title: "Step 1/6 (West Foundry): Pick up Gear 1 (Seed-42 Cog) inside cage [E]",
@@ -1405,13 +1573,13 @@ export function buildLevel2World(scene, textures = {}, makeSignTexture = null) {
     if (!hasUvLockCollected()) {
       if (inventoryGears.has("pipfreeze_decoy")) {
         return {
-          step: 3,
-          title: "Step 3/6 (North Vault): Pick up the green uv.lock Sprocket on right pedestal [E]",
-          wayfinderLabel: "UV.LOCK GEAR",
-          x: 2.5,
-          y: 1.4,
-          z: -19.2,
-          hudBadgeText: "DECOY WARNING",
+          step: 4,
+          title: "Step 4/6 (Central Hub): Test your chosen North Vault Sprocket on the Lockdrive Motor [E]",
+          wayfinderLabel: "LOCKDRIVE MOTOR",
+          x: 0,
+          y: 1.7,
+          z: 4.5,
+          hudBadgeText: "SPROCKET HELD",
           hudBadgeOk: false,
         };
       }
@@ -1419,12 +1587,12 @@ export function buildLevel2World(scene, textures = {}, makeSignTexture = null) {
         step: 3,
         title:
           mrXState === "resolved"
-            ? "Step 3/6 (North Vault): Pick up Gear 3 (uv.lock Sprocket) ahead [E]"
-            : "Step 3/6 (North Corridor): Pass Mr. X-04's audit & take Gear 3 (uv.lock)",
+            ? "Step 3/6 (North Vault): Choose ONE Lockfile Sprocket (pip freeze vs. uv.lock) [E]"
+            : "Step 3/6 (North Corridor): Pass Mr. X-04's audit & choose your Lockfile Sprocket",
         wayfinderLabel: "NORTH VAULT",
-        x: mrXState === "resolved" ? 2.5 : 0,
+        x: mrXState === "resolved" ? 0 : 0,
         y: 1.5,
-        z: mrXState === "resolved" ? -19.2 : -8.5,
+        z: mrXState === "resolved" ? -19.0 : -8.5,
         hudBadgeText: `GEARS ${installedCount}/3`,
         hudBadgeOk: false,
       };
@@ -1478,16 +1646,26 @@ export function buildLevel2World(scene, textures = {}, makeSignTexture = null) {
       const lockClutchWheel = () => {
         if (!clutchAligned) {
           clutchAligned = true;
-          foundryShearPin.setEnabled(true);
+          portcullisOpen = true;
+          portcullisCol.enabled = false;
+          gear1Pickup.enabled = true;
+          gear1Pickup.active = true;
+          gear1Callout.updateLabel({
+            icon: "gear",
+            title: "GEAR 1: SEED=42 COG",
+            subtitle: "[E] TAKE GEAR 1/3",
+            accent: "#4ade80",
+          });
           helpers.audio?.playGearTurn?.();
+          helpers.audio?.playDoorSlide?.();
           clutchCallout.updateLabel({
             icon: "checked",
             title: "SEED=42 LOCKED!",
-            subtitle: "SHOOT PIN ABOVE CAGE",
+            subtitle: "CAGE PORTCULLIS OPEN",
             accent: "#34d399",
           });
           helpers.showSubtitle?.(
-            "<strong>Seed = 42 Locked onto ['SUBJ-022', 'SUBJ-186']!</strong> Look up at the iron cage to <strong>SHOOT the Red Shear-Pin</strong> (and rescue <strong>SUBJ-022</strong> nearby)!",
+            "<strong>Seed = 42 Locked onto ['SUBJ-022', 'SUBJ-186']!</strong> Iron cage portcullis lifted – grab <strong>Gear 1 (Seed-42 Cog)</strong> inside (and rescue <strong>SUBJ-022</strong> nearby)!",
             "stamp",
             5200
           );
@@ -1497,7 +1675,7 @@ export function buildLevel2World(scene, textures = {}, makeSignTexture = null) {
 
       if (clutchAligned && typeof helpers.openMechanismModal !== "function") {
         helpers.showSubtitle?.(
-          "Shear-Pin is already exposed – aim above the cage bars and shoot it with 1 dart!",
+          "Seed-42 cage portcullis is already open – collect Gear 1 inside the cage!",
           "info",
           3200
         );
@@ -1537,7 +1715,7 @@ Run #2 : <span class="tv-bad">['SUBJ-088', 'SUBJ-201']  ✕ changes each run!</s
               title: "default_rng(42).choice(unique_ids, 2, replace=False)",
               sub: "Seeded draw without replacement across unique patient IDs",
               correct: true,
-              feedback: "Locked ['SUBJ-022', 'SUBJ-186'] on every run – step back and shoot the Red Shear-Pin above the cage!",
+              feedback: "Locked ['SUBJ-022', 'SUBJ-186'] on every run – iron cage portcullis lifted!",
             },
           ],
           onSelect: (_idx, opt) => {
@@ -1555,28 +1733,8 @@ Run #2 : <span class="tv-bad">['SUBJ-088', 'SUBJ-201']  ✕ changes each run!</s
     }
 
     if (item.type === "boiler_valve") {
-      if (!hasSeed42Collected()) {
-        helpers.audio?.playHackError?.();
-        helpers.triggerNavigator?.(false, 4.2);
-        helpers.showSubtitle?.(
-          "<strong>Step 1 First:</strong> Collect Gear 1 (<strong>Seed-42 Cog</strong>) in the West Foundry – follow the cyan <kbd>Q</kbd> Path!",
-          "warn",
-          4400
-        );
-        return true;
-      }
       const v = boilerValves.find((bv) => bv.id === item.id);
       if (!v) return false;
-      if (v.index > 0 && !boilerValves[v.index - 1].open) {
-        helpers.audio?.playHackError?.();
-        helpers.triggerNavigator?.(false, 3.6);
-        helpers.showSubtitle?.(
-          `<strong>Sequential Pipeline:</strong> Open <strong>Valve ${v.index}</strong> right beside you before Valve ${v.index + 1}!`,
-          "warn",
-          3800
-        );
-        return true;
-      }
 
       const applyValveOpen = () => {
         if (!v.open) {
@@ -1599,8 +1757,8 @@ Run #2 : <span class="tv-bad">['SUBJ-088', 'SUBJ-201']  ✕ changes each run!</s
           gear3Pickup.active = true;
           gear3Callout.updateLabel({
             icon: "gear",
-            title: "GEAR 3: DOCKER FLYWHEEL",
-            subtitle: "[E] TAKE GEAR 3/3",
+            title: "GEAR 2: DOCKER FLYWHEEL",
+            subtitle: "[E] TAKE GEAR 2/3",
             accent: "#4ade80",
           });
           helpers.audio?.playSecretChime?.();
@@ -1613,7 +1771,7 @@ Run #2 : <span class="tv-bad">['SUBJ-088', 'SUBJ-201']  ✕ changes each run!</s
             accent: "#22c55e",
           });
           helpers.showSubtitle?.(
-            "<strong>All 3 Pipes Green!</strong> Glass cylinder lifted – take <strong>Gear 3: Docker Container Flywheel</strong> in the center of the room!",
+            "<strong>All 3 Pipes Green!</strong> Glass cylinder lifted – take <strong>Gear 2: Docker Container Flywheel</strong> in the center of the room!",
             "stamp",
             5000
           );
@@ -1672,48 +1830,77 @@ ${ok ? `<span class="tv-ok">${diffPairs[1]}  ✓ PASSED</span>` : `<span class="
     }
 
     if (item.type === "pickup_gear") {
-      if ((item.gearKind === "uvlock" || item.gearKind === "pipfreeze_decoy") && !hasContainerCollected()) {
-        helpers.audio?.playHackError?.();
-        helpers.triggerNavigator?.(false, 4.2);
-        helpers.showSubtitle?.(
-          "<strong>Complete Steps 1 &amp; 2 First:</strong> Collect the West Seed-42 &amp; East Container gears before the North Vault (follow <kbd>Q</kbd> Path)!",
-          "warn",
-          4400
-        );
-        return true;
-      }
       item.consume();
       inventoryGears.add(item.gearKind);
       helpers.audio?.playPickup?.();
       helpers.flashScreen?.("heal-flash");
 
+      // Physical sliding wing doors & Pneumatic Counterweight Glass-Bell Interlock!
+      if (item.gearKind === "seed42" && !eastBoilerOpen) {
+        eastBoilerOpen = true;
+        eastBoilerDoorCol.enabled = false;
+        eastBoilerPlaque.setTexture(eastBoilerOpenTex);
+        eastBoilerPlaque.setMeta("EAST BOILER OPEN ->", "ALIGN 3 ONE-WAY PIPELINE VALVES", "", "#52b788");
+        helpers.audio?.playDoorSlide?.();
+      } else if (item.gearKind === "container" && !northArchiveOpen) {
+        northArchiveOpen = true;
+        northArchiveGateCol.enabled = false;
+        northArchivePlaque.setTexture(northArchiveOpenTex);
+        northArchivePlaque.setMeta("NORTH ARCHIVE OPEN ↑", "PROCEED TO LOCKFILE VAULT", "", "#52b788");
+        helpers.audio?.playDoorSlide?.();
+      } else if (item.gearKind === "pipfreeze_decoy") {
+        rightBellClosed = true;
+        uvGearItem.enabled = false;
+        uvGearItem.active = false;
+        uvCallout.updateLabel({
+          icon: "alert",
+          title: "SPROCKET B: SEALED",
+          subtitle: "INTERLOCK BELL CLOSED",
+          accent: "#ef4444",
+        });
+        helpers.audio?.playDoorSlide?.();
+        helpers.triggerCameraShake?.(0.18, 0.035);
+      } else if (item.gearKind === "uvlock") {
+        leftBellClosed = true;
+        decoyGearItem.enabled = false;
+        decoyGearItem.active = false;
+        decoyCallout.updateLabel({
+          icon: "checked",
+          title: "SPROCKET A: SEALED",
+          subtitle: "INTERLOCK BELL CLOSED",
+          accent: "#94a3b8",
+        });
+        helpers.audio?.playDoorSlide?.();
+        helpers.triggerCameraShake?.(0.18, 0.035);
+      }
+
       const gearExplain = {
         seed42: {
           icon: "gear",
-          kicker: "GEAR 1 OF 3 ACQUIRED (CARRYING IN BAG)",
+          kicker: "GEAR 1 OF 3 ACQUIRED · EAST BOILER DOOR OPEN!",
           title: "Seed = 42 Randomness Cog",
           rule: "<strong>Why we need it:</strong> Fixing <code>seed = 42</code> guarantees random patient splits &amp; audit checks pick the exact same IDs every run.",
           accent: "#fbbf24",
         },
         uvlock: {
           icon: "gear",
-          kicker: "GEAR 2 OF 3 ACQUIRED (CARRYING IN BAG)",
-          title: "uv.lock Cross-Platform Sprocket",
-          rule: "<strong>Why we need it:</strong> <code>uv.lock</code> pins exact package hashes across Mac, Windows, and Linux – unlike <code>pip freeze</code>!",
+          kicker: "COUNTERWEIGHT INTERLOCK ENGAGED · PIP FREEZE SEALED",
+          title: "Sprocket B: uv.lock Cross-Platform Lockfile",
+          rule: "<strong>Cross-OS Lock:</strong> <code>uv.lock</code> pins exact SHA-256 package hashes across Mac, Windows, and Linux. Install it cleanly on the first try for a bonus supply drop!",
           accent: "#34d399",
         },
         container: {
           icon: "gear",
-          kicker: "GEAR 3 OF 3 ACQUIRED (CARRYING IN BAG)",
+          kicker: "GEAR 2 OF 3 ACQUIRED · NORTH ARCHIVE GATE OPEN!",
           title: "Docker Container Flywheel",
           rule: "<strong>Why we need it:</strong> Freezes the underlying Linux OS &amp; C math libraries so numbers match bit-for-bit across machines.",
           accent: "#38bdf8",
         },
         pipfreeze_decoy: {
           icon: "rust",
-          kicker: "SUSPICIOUS PART PICKED UP",
-          title: "Rusted Cog: pip freeze > requirements.txt",
-          rule: "<strong>Watch out:</strong> <code>pip freeze</code> dumps your local laptop's unhashed packages – try slotting it on the Rotunda motor to see why it fails!",
+          kicker: "COUNTERWEIGHT INTERLOCK ENGAGED · UV.LOCK SEALED!",
+          title: "Sprocket A: pip freeze > requirements.txt",
+          rule: "<strong>Glass Bell Slammed Shut Over uv.lock:</strong> Test this sprocket on the Central Lockdrive Motor – if it jams, the pneumatic interlock will reset!",
           accent: "#f97316",
         },
       }[item.gearKind];
@@ -1722,8 +1909,8 @@ ${ok ? `<span class="tv-ok">${diffPairs[1]}  ✓ PASSED</span>` : `<span class="
         helpers.showPickupShowcase?.(gearExplain);
       }
       helpers.showSubtitle?.(
-        hasSeed42Collected() && hasContainerCollected() && hasUvLockCollected()
-          ? `<strong>All 3 Gears Collected!</strong> Follow the cyan <kbd>Q</kbd> Path back to the Central Motor and press <kbd>E</kbd>!`
+        hasSeed42Collected() && hasContainerCollected() && (hasUvLockCollected() || inventoryGears.has("pipfreeze_decoy"))
+          ? `<strong>All 3 Shafts Ready!</strong> Follow the cyan <kbd>Q</kbd> Path back to the Central Lockdrive Motor and press <kbd>E</kbd>!`
           : `<strong>Picked up ${item.title}!</strong> Press <kbd>Q</kbd> to follow the Path to the next step.`,
         "stamp",
         4400
@@ -1748,21 +1935,58 @@ ${ok ? `<span class="tv-ok">${diffPairs[1]}  ✓ PASSED</span>` : `<span class="
         shaftLights.container.color.setHex(0x22c55e);
         slottedAny = true;
       }
+      let firstTryLockfileWin = false;
       if (inventoryGears.has("uvlock") && !installedGears.uvlock) {
         installedGears.uvlock = true;
         inventoryGears.delete("pipfreeze_decoy");
         mountedGearMeshes.uvlock.visible = true;
         shaftLights.uvlock.color.setHex(0x22c55e);
+        if (!decoyGearItem.collected) {
+          decoyGearItem.enabled = false;
+          if (decoyGearItem.callout) decoyGearItem.callout.arHidden = true;
+        }
+        if (!motorJammedOnce) {
+          firstTryLockfileWin = true;
+        }
         slottedAny = true;
       } else if (inventoryGears.has("pipfreeze_decoy") && !installedGears.uvlock) {
+        if (slottedAny) {
+          refreshMotorLabels();
+        }
         inventoryGears.delete("pipfreeze_decoy");
+        motorJammedOnce = true;
+        decoyJamTimer = 1.15;
+        decoyJamMesh.visible = true;
+        // Pneumatic Interlock Reset: lift uv.lock glass bell AND blow open Quarantine Maintenance Pod!
+        rightBellClosed = false;
+        uvGearItem.enabled = true;
+        uvGearItem.active = true;
+        uvCallout.updateLabel({
+          icon: "gear",
+          title: "SPROCKET B: uv.lock",
+          subtitle: "[E] TAKE PART",
+          accent: "#34d399",
+        });
+        jamPodOpen = true;
+        jamPodCol.enabled = false;
         helpers.audio?.playHackError?.();
-        helpers.triggerCameraShake?.(0.24, 0.045);
+        helpers.audio?.playDoorSlide?.();
+        helpers.triggerCameraShake?.(0.32, 0.06);
+        helpers.applyHazardShock?.(15);
+        helpers.showPickupShowcase?.({
+          icon: "alert",
+          kicker: "MOTOR BACKFIRE (-15 HP) · QUARANTINE POD BREACHED!",
+          title: "pip freeze Cog Jammed & Shattered!",
+          rule: "Local macOS <code>pip freeze</code> sheared off the shaft! <strong>uv.lock</strong>'s glass bell lifted, but the backfire blew open the North Vault Quarantine Pod!",
+          durationMs: 5600,
+        });
         helpers.showSubtitle?.(
-          "<strong>TEETH JAMMED &amp; SPARKED!</strong> Local <code>pip freeze</code> cog drifted across OS! Go back to the North Vault and take the <strong><code>uv.lock</code> Sprocket</strong>!",
+          "<strong>TEETH JAMMED &amp; BACKFIRED (-15 HP)!</strong> <code>uv.lock</code>'s glass bell lifted – watch out, the backfire blew open the North Vault Quarantine Pod!",
           "danger",
-          5400
+          5600
         );
+        helpers.updateHud?.();
+        helpers.triggerNavigator?.(true, 4.0);
         return true;
       }
 
@@ -1770,6 +1994,18 @@ ${ok ? `<span class="tv-ok">${diffPairs[1]}  ✓ PASSED</span>` : `<span class="
         helpers.audio?.playGearTurn?.();
         helpers.flashScreen?.("heal-flash");
         refreshMotorLabels();
+        if (firstTryLockfileWin) {
+          helpers.giveAmmo?.(4);
+          helpers.giveMedGel?.(1);
+          helpers.addScoreBonus?.(250);
+          helpers.showPickupShowcase?.({
+            icon: "checked",
+            kicker: "CHOSE WISELY · FIRST-TRY LOCKFILE BONUS",
+            title: "uv.lock Meshed Cleanly (+4 Darts, +1 Med-Gel, +250 PTS)",
+            rule: "You rejected the unpinned <code>pip freeze</code> dump on the first try &ndash; precision supply drawer unlocked with zero motor backfire!",
+            durationMs: 5600,
+          });
+        }
         const total = countInstalledGears();
         if (total === 3) {
           helpers.audio?.playSecretChime?.();
@@ -1825,6 +2061,7 @@ ${ok ? `<span class="tv-ok">${diffPairs[1]}  ✓ PASSED</span>` : `<span class="
   function resolveMrXEncounter(flawless, helpers) {
     if (mrXState === "resolved") return;
     mrXState = "resolved";
+    mrXHallGateCol.enabled = false;
     mrXTipHatAnim = 1.0;
     mrXBouncerSpot.visible = true;
     mrXTalkItem.enabled = true;
@@ -1866,6 +2103,18 @@ ${ok ? `<span class="tv-ok">${diffPairs[1]}  ✓ PASSED</span>` : `<span class="
     if (installedGears.uvlock) mountedGearMeshes.uvlock.rotation.z = -elapsed * 1.65;
     if (installedGears.container) mountedGearMeshes.container.rotation.z = elapsed * 1.4;
 
+    if (decoyJamTimer > 0) {
+      decoyJamTimer = Math.max(0, decoyJamTimer - safeDt);
+      decoyJamMesh.visible = decoyJamTimer > 0;
+      decoyJamMesh.rotation.z = Math.sin(elapsed * 48.0) * 0.28;
+      decoyJamMesh.position.x = Math.sin(elapsed * 65.0) * 0.035;
+      motorStatusLight.intensity = 2.6 + Math.abs(Math.sin(elapsed * 32.0)) * 3.8;
+      if (decoyJamTimer === 0) {
+        decoyJamMesh.position.x = 0.0;
+        motorStatusLight.intensity = 2.6;
+      }
+    }
+
     if (clutchAligned) {
       clutchWheelMesh.rotation.z += (Math.PI - clutchWheelMesh.rotation.z) * Math.min(1, safeDt * 7.0);
     }
@@ -1874,7 +2123,26 @@ ${ok ? `<span class="tv-ok">${diffPairs[1]}  ✓ PASSED</span>` : `<span class="
       portcullisGroup.position.y = portcullisAnim * 2.55;
     }
 
-    // 2. Boiler Valves & Rising Glass Bell
+    // 2. Sliding Wing Bulkhead Doors, Boiler Valves, Vault Interlock Bells & Maintenance Jam-Pod
+    if (eastBoilerOpen && eastBoilerDoorAnim < 1) {
+      eastBoilerDoorAnim = Math.min(1, eastBoilerDoorAnim + safeDt * 1.45);
+      eastBoilerDoor.position.y = 1.525 + eastBoilerDoorAnim * 3.05;
+      if (eastBoilerDoorAnim >= 1) eastBoilerDoor.visible = false;
+    }
+    if (northArchiveOpen && northArchiveGateAnim < 1) {
+      northArchiveGateAnim = Math.min(1, northArchiveGateAnim + safeDt * 1.45);
+      northArchiveGate.position.y = 1.575 + northArchiveGateAnim * 3.15;
+      if (northArchiveGateAnim >= 1) northArchiveGate.visible = false;
+    }
+    const bellRate = Math.min(1, safeDt * 7.5);
+    leftVaultBell.position.y += ((leftBellClosed ? 1.42 : 2.48) - leftVaultBell.position.y) * bellRate;
+    rightVaultBell.position.y += ((rightBellClosed ? 1.42 : 2.48) - rightVaultBell.position.y) * bellRate;
+    if (jamPodOpen && jamPodAnim < 1) {
+      jamPodAnim = Math.min(1, jamPodAnim + safeDt * 2.2);
+      jamPodDoor.position.y = 1.29 + jamPodAnim * 2.65;
+      if (jamPodAnim >= 1) jamPodDoor.visible = false;
+    }
+
     for (const bv of boilerValves) {
       bv.wheelMesh.rotation.x += (bv.targetRot - bv.wheelMesh.rotation.x) * Math.min(1, safeDt * 8.0);
     }
@@ -1886,27 +2154,19 @@ ${ok ? `<span class="tv-ok">${diffPairs[1]}  ✓ PASSED</span>` : `<span class="
     // 3. Flicker Burning Corridor Barricade Light
     barricadeFireLight.intensity = 2.6 + Math.sin(elapsed * 13.0) * 0.65;
 
-    // 4. THE MR. X TRENCHCOAT CORRIDOR SET-PIECE! (Unlocks cleanly on Step 3 once Gears 1 & 2 are collected)
+    // 4. THE MR. X TRENCHCOAT CORRIDOR SET-PIECE! (North Archive Gate physically unlocks after Gear 2)
     if (mrXState === "waiting") {
       mrXRig.bodyPivot.position.y = Math.sin(elapsed * 1.8) * 0.015;
       if (Math.abs(px) < 3.1 && pz <= -5.4 && helpers && !helpers.isModalOpen?.()) {
-        if (!hasSeed42Collected() || !hasContainerCollected()) {
-          helpers.showSubtitle?.(
-            "<strong>Barricade Sealed:</strong> Collect Gear 1 (West Foundry) &amp; Gear 2 (East Boiler) first &ndash; press <kbd>Q</kbd> for Path!",
-            "warn",
-            3600
-          );
-        } else {
-          mrXState = "shoving";
-          mrXTimer = 0;
-          helpers.audio?.playTyrantStomp?.();
-          helpers.triggerCameraShake?.(0.24, 0.045);
-          helpers.showSubtitle?.(
-            "<strong>HEAVY FOOTSTEPS...</strong> A giant in a black trenchcoat &amp; fedora just stepped up behind the barricade!",
-            "danger",
-            3200
-          );
-        }
+        mrXState = "shoving";
+        mrXTimer = 0;
+        helpers.audio?.playTyrantStomp?.();
+        helpers.triggerCameraShake?.(0.24, 0.045);
+        helpers.showSubtitle?.(
+          "<strong>HEAVY FOOTSTEPS...</strong> A giant in a black trenchcoat &amp; fedora just stepped up behind the barricade!",
+          "danger",
+          3200
+        );
       }
     } else if (mrXState === "shoving") {
       mrXTimer += safeDt;
@@ -1927,6 +2187,7 @@ ${ok ? `<span class="tv-ok">${diffPairs[1]}  ✓ PASSED</span>` : `<span class="
       }
       if (t >= 1) {
         barricadeCol.enabled = false;
+        shovedBarricadeCol.enabled = true;
         mrXState = "marching";
         mrXTimer = 0;
         mrXStompAccum = 0.45;
@@ -1940,7 +2201,7 @@ ${ok ? `<span class="tv-ok">${diffPairs[1]}  ✓ PASSED</span>` : `<span class="
         helpers?.triggerCameraShake?.(0.14, 0.028);
       }
 
-      const targetZ = Math.min(-6.8, pz - 2.65);
+      const targetZ = Math.min(-6.8, pz - 1.38);
       mrXRig.group.position.z += Math.min(2.6 * safeDt, Math.max(0, targetZ - mrXRig.group.position.z));
       const stride = mrXTimer * 7.2;
       mrXRig.leftLeg.rotation.x = Math.sin(stride) * 0.48;
@@ -1998,6 +2259,21 @@ ${ok ? `<span class="tv-ok">${diffPairs[1]}  ✓ PASSED</span>` : `<span class="
       mrXRig.rightLeg.rotation.x = 0;
     }
 
+    // Keep Mr. X's physical body collider (& pre-audit corridor barrier) locked to his live position!
+    const mx = mrXRig.group.position.x;
+    const mz = mrXRig.group.position.z;
+    mrXBodyCol.minX = mx - 0.52;
+    mrXBodyCol.maxX = mx + 0.52;
+    mrXBodyCol.minZ = mz - 0.52;
+    mrXBodyCol.maxZ = mz + 0.52;
+    if (mrXState !== "resolved") {
+      mrXHallGateCol.enabled = true;
+      mrXHallGateCol.minZ = mz - 0.48;
+      mrXHallGateCol.maxZ = mz + 0.48;
+    } else {
+      mrXHallGateCol.enabled = false;
+    }
+
     // 5. Slide Open B3 Extraction Bulkhead Doors once Live Python Console passes
     if (consoleSolved && bulkheadAnim < 1) {
       bulkheadAnim = Math.min(1, bulkheadAnim + safeDt * 1.4);
@@ -2023,11 +2299,11 @@ ${ok ? `<span class="tv-ok">${diffPairs[1]}  ✓ PASSED</span>` : `<span class="
       ? { label: "2. East: 3 Pipes ✓", status: "done" }
       : { label: `2. East: Pipes (${openPipes}/3)`, status: hasSeed42Collected() ? "carrying" : "" };
 
-    const c3 = installedGears.uvlock || inventoryGears.has("uvlock")
+    const c3 = installedGears.uvlock
       ? { label: "3. North: uv.lock ✓", status: "done" }
-      : inventoryGears.has("pipfreeze_decoy")
-        ? { label: "3. pip freeze (DECOY!)", status: "decoy" }
-        : { label: "3. North: uv.lock", status: hasContainerCollected() ? "carrying" : "" };
+      : inventoryGears.has("uvlock") || inventoryGears.has("pipfreeze_decoy")
+        ? { label: "3. North: Sprocket Held", status: "carrying" }
+        : { label: "3. North: Lockfile Vault", status: hasContainerCollected() ? "carrying" : "" };
 
     const c4 = consoleSolved
       ? { label: "4. Hub Console ✓", status: "done" }

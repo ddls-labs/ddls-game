@@ -129,6 +129,7 @@ export class WeaponAndVisorRig {
     this.scene = scene || (camera ? camera.parent : null);
     this.armed = false;
     this.visorActive = false;
+    this.aiming = false;
 
     this.visorBlend = 0;
     this.recoil = 0;
@@ -164,7 +165,40 @@ export class WeaponAndVisorRig {
     this.muzzleLight = new THREE.PointLight(0x67e8f9, 0.0, 4.8, 0.8);
     this.muzzleLight.position.set(0.0, 1.4, 22.5);
 
-    this.prewarmObjects = [this.handGunGroup, this.muzzleFlashGroup, this.visorEyeMesh];
+    // Pre-allocated Valve-style precision aim laser (visible only while holding RMB)
+    this.aimLaserPosArr = new Float32Array(6);
+    this.aimLaserGeo = new THREE.BufferGeometry();
+    this.aimLaserGeo.setAttribute("position", new THREE.BufferAttribute(this.aimLaserPosArr, 3));
+    this.aimLaserMat = new THREE.LineBasicMaterial({
+      color: 0xef4444,
+      transparent: true,
+      opacity: 0.56,
+    });
+    this.aimLaserLine = new THREE.Line(this.aimLaserGeo, this.aimLaserMat);
+    this.aimLaserLine.frustumCulled = false;
+    this.aimLaserLine.visible = false;
+
+    this.aimLaserDotMat = safePS1(
+      new THREE.MeshBasicMaterial({
+        color: 0xfca5a5,
+        transparent: true,
+        opacity: 0.92,
+      })
+    );
+    this.aimLaserDot = new THREE.Mesh(
+      new THREE.BoxGeometry(0.032, 0.032, 0.032),
+      this.aimLaserDotMat
+    );
+    this.aimLaserDot.visible = false;
+
+    this.prewarmObjects = [
+      this.root,
+      this.handGunGroup,
+      this.muzzleFlashGroup,
+      this.visorEyeMesh,
+      this.aimLaserLine,
+      this.aimLaserDot,
+    ];
 
     if (this.scene && typeof this.scene.add === "function") {
       this.attachToScene(this.scene);
@@ -177,6 +211,54 @@ export class WeaponAndVisorRig {
     if (this.root.parent !== scene) scene.add(this.root);
     if (this.heroRimLight.parent !== scene) scene.add(this.heroRimLight);
     if (this.muzzleLight.parent !== scene) scene.add(this.muzzleLight);
+    if (this.aimLaserLine.parent !== scene) scene.add(this.aimLaserLine);
+    if (this.aimLaserDot.parent !== scene) scene.add(this.aimLaserDot);
+  }
+
+  setAiming(bool) {
+    this.aiming = Boolean(bool);
+    if (!this.aiming) {
+      this.aimLaserLine.visible = false;
+      this.aimLaserDot.visible = false;
+    }
+  }
+
+  updateAimLaser(active, startVec, endVec, targetKind = "idle") {
+    const show = Boolean(active && this.armed && startVec && endVec);
+    this.aimLaserLine.visible = show;
+    this.aimLaserDot.visible = show;
+    if (!show) return;
+
+    this.aimLaserPosArr[0] = startVec.x;
+    this.aimLaserPosArr[1] = startVec.y;
+    this.aimLaserPosArr[2] = startVec.z;
+    this.aimLaserPosArr[3] = endVec.x;
+    this.aimLaserPosArr[4] = endVec.y;
+    this.aimLaserPosArr[5] = endVec.z;
+    this.aimLaserGeo.attributes.position.needsUpdate = true;
+    this.aimLaserDot.position.copy(endVec);
+
+    if (targetKind === "head") {
+      this.aimLaserMat.color.setHex(0xef4444);
+      this.aimLaserDotMat.color.setHex(0xfecaca);
+      this.aimLaserDot.scale.setScalar(1.35);
+    } else if (targetKind === "hostile") {
+      this.aimLaserMat.color.setHex(0xf59e0b);
+      this.aimLaserDotMat.color.setHex(0xfde68a);
+      this.aimLaserDot.scale.setScalar(1.05);
+    } else if (targetKind === "cryo") {
+      this.aimLaserMat.color.setHex(0x38bdf8);
+      this.aimLaserDotMat.color.setHex(0xbae6fd);
+      this.aimLaserDot.scale.setScalar(1.2);
+    } else if (targetKind === "safe") {
+      this.aimLaserMat.color.setHex(0x4f9d69);
+      this.aimLaserDotMat.color.setHex(0x86efac);
+      this.aimLaserDot.scale.setScalar(0.85);
+    } else {
+      this.aimLaserMat.color.setHex(0xd4d4d8);
+      this.aimLaserDotMat.color.setHex(0xf4f3ef);
+      this.aimLaserDot.scale.setScalar(0.9);
+    }
   }
 
   toggleFlashlight(forceBool = undefined) {
@@ -542,7 +624,7 @@ export class WeaponAndVisorRig {
     this.root.visible = !camTooClose;
     this.aimPitch = cameraPitch;
 
-    const isAiming = this.visorActive || this.aimHoldTimer > 0.01 || this.shovePhase > 0.01;
+    const isAiming = this.aiming || this.visorActive || this.aimHoldTimer > 0.01 || this.shovePhase > 0.01;
     let targetLean = 0;
     if (!isAiming && (strafeInput !== 0 || forwardInput < 0)) {
       if (forwardInput >= 0) {
@@ -621,7 +703,7 @@ export class WeaponAndVisorRig {
 
     // 2. Two-Handed Weaver Pistol Stance (Right hand holds pistol on camera side, Left hand supports!)
     const isAimingStance =
-      this.armed && (this.visorActive || this.aimHoldTimer > 0.01 || (!sprinting && normSpeed < 0.08));
+      this.armed && (this.aiming || this.visorActive || this.aimHoldTimer > 0.01 || (!sprinting && normSpeed < 0.08));
 
     if (isAimingStance && kickSin <= 0.05) {
       const pitchOffset = Math.max(-0.55, Math.min(0.55, this.aimPitch));
@@ -1052,19 +1134,19 @@ export class EntityManager {
     torso.add(leftArm, rightArm);
     bodyPivot.add(torso);
 
-    // Invisible Raycast Hitboxes (generous head & body colliders)
+    // Invisible Raycast Hitboxes (Valve-style collarbone-cleared body + crisp head hitbox)
     const headMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(0.4, 0.4, 0.4),
+      new THREE.BoxGeometry(0.48, 0.48, 0.48),
       new THREE.MeshBasicMaterial({ visible: false })
     );
-    headMesh.position.y = 0.15;
+    headMesh.position.y = 0.16;
     headGroup.add(headMesh);
 
     const bodyMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(0.66, 1.34, 0.5),
+      new THREE.BoxGeometry(0.62, 1.22, 0.46),
       new THREE.MeshBasicMaterial({ visible: false })
     );
-    bodyMesh.position.set(0, 0.72, 0);
+    bodyMesh.position.set(0, 0.63, 0);
     bodyPivot.add(bodyMesh);
 
     return {
@@ -1275,6 +1357,7 @@ export class EntityManager {
       prompt: sp.prompt || (is121
         ? "Rescue Patient SUBJ-121 (+5 Darts)"
         : "Rescue Patient SUBJ-019 (+1 Med-Gel)"),
+      isLocked: typeof sp.isLocked === "function" ? sp.isLocked : null,
       readout,
     };
 
@@ -1489,19 +1572,86 @@ export class EntityManager {
   }
 
   /**
-   * Lightweight live crosshair target probe so the player gets instant visual affordance
-   * on shootable Cryo-Barrels, infected hostiles, and safe trial patients.
+   * Valve-style head-priority resolver: if a ray clips a hunched enemy's upper chest/collar
+   * AND also intersects their head hitbox within 0.65m along the same ray, award HEADSHOT.
    */
-  getReticleTarget(camera) {
-    if (!camera) return { kind: "idle", label: "" };
+  _resolveHeadPriorityHit(hits, wallDist) {
+    if (!hits || hits.length === 0) return null;
+    const maxD = wallDist + 0.08;
+    const first = hits[0];
+    if (!first || first.distance > maxD) return null;
+    if (first.object?.userData?.entityKind === "enemy_body") {
+      const targetEnemy = first.object.userData.enemy;
+      for (let i = 1; i < hits.length; i++) {
+        const h = hits[i];
+        if (h.distance > maxD || h.distance > first.distance + 0.65) break;
+        if (h.object?.userData?.entityKind === "enemy_head" && h.object.userData.enemy === targetEnemy) {
+          return h;
+        }
+      }
+    }
+    return first;
+  }
+
+  /**
+   * Cancels subtle PS1 vertex-snap (uSnap=360) visual offset on enemy heads without auto-aiming
+   * through walls or overriding a safe survivor in front of the ray.
+   */
+  _findSnapForgivenHeadHit(origin, dir, wallDist, allowRadius = 0.24) {
+    // Never forgive a head shot if a living civilian sits directly along the sightline
+    for (let i = 0; i < this.survivors.length; i++) {
+      const s = this.survivors[i];
+      if (s.casualty || !s.group || s.group.visible === false) continue;
+      const sx = s.position.x - origin.x;
+      const sy = s.position.y + 1.05 - origin.y;
+      const sz = s.position.z - origin.z;
+      const sProj = sx * dir.x + sy * dir.y + sz * dir.z;
+      if (sProj > 0.2 && sProj < wallDist) {
+        const sPerpSq = sx * sx + sy * sy + sz * sz - sProj * sProj;
+        if (sPerpSq <= 0.34 * 0.34) return null;
+      }
+    }
+
+    let bestHit = null;
+    let bestDist = wallDist + 0.05;
+    for (let i = 0; i < this.enemies.length; i++) {
+      const e = this.enemies[i];
+      if (e.sedated || !e.headMesh) continue;
+      e.headMesh.getWorldPosition(this._tmpConePos);
+      const dx = this._tmpConePos.x - origin.x;
+      const dy = this._tmpConePos.y - origin.y;
+      const dz = this._tmpConePos.z - origin.z;
+      const proj = dx * dir.x + dy * dir.y + dz * dir.z;
+      if (proj <= 0.25 || proj >= bestDist) continue;
+      const perpSq = Math.max(0, dx * dx + dy * dy + dz * dz - proj * proj);
+      const r = allowRadius * (e.group?.scale?.x || 1.0);
+      if (perpSq <= r * r) {
+        bestDist = proj;
+        bestHit = {
+          object: e.headMesh,
+          distance: proj,
+          point: this._tmpConePos.clone(),
+        };
+      }
+    }
+    return bestHit;
+  }
+
+  /**
+   * Lightweight live crosshair target probe so the player gets instant visual affordance
+   * on shootable Cryo-Barrels, infected hostiles, headshots, and safe trial patients.
+   */
+  getReticleTarget(camera, isAiming = false) {
+    if (!camera) return { kind: "idle", label: "", hitPoint: null };
     this._ensureCameraInScene(camera);
     this._updateRaycastMatrices(camera);
 
     camera.getWorldPosition(this._tmpOrigin);
     camera.getWorldDirection(this._tmpDir).normalize();
 
-    const maxRange = 24.0;
+    const maxRange = 28.0;
     const wallDist = this._computeWallHitDistance(this._tmpOrigin, this._tmpDir, maxRange);
+    const defaultPoint = this._tmpOrigin.clone().addScaledVector(this._tmpDir, wallDist);
 
     this.raycaster.set(this._tmpOrigin, this._tmpDir);
     this.raycaster.near = 0.12;
@@ -1509,29 +1659,36 @@ export class EntityManager {
 
     const candidates = this._populateShootCandidates(this._rayCandidates);
     const hits = this.raycaster.intersectObjects(candidates, false);
-    if (hits.length > 0 && hits[0].distance <= wallDist + 0.08) {
-      const obj = hits[0].object;
+    let topHit = this._resolveHeadPriorityHit(hits, wallDist);
+    if (!topHit) {
+      topHit = this._findSnapForgivenHeadHit(this._tmpOrigin, this._tmpDir, wallDist, isAiming ? 0.26 : 0.21);
+    }
+
+    if (topHit) {
+      const obj = topHit.object;
+      const hitPoint = topHit.point ? topHit.point.clone() : defaultPoint;
       if (obj.userData.cryoBarrel) {
-        return { kind: "cryo", label: "SHOOT: CRYO BLAST" };
+        return { kind: "cryo", label: "SHOOT: CRYO BLAST", hitPoint };
       }
       if (obj.userData.shootTarget) {
-        return { kind: "cryo", label: obj.userData.shootTarget.reticleLabel || "SHOOT: BREAK LOCK" };
+        return { kind: "cryo", label: obj.userData.shootTarget.reticleLabel || "SHOOT: BREAK LOCK", hitPoint };
       }
       if (obj.userData.enemy) {
         const isHead = obj.userData.entityKind === "enemy_head";
         const e = obj.userData.enemy;
         if (e.freezeTimer > 0) {
-          return { kind: "cryo", label: "FROZEN – [F] SHATTER!" };
+          return { kind: "cryo", label: "FROZEN – [F] SHATTER!", hitPoint };
         }
         return isHead
-          ? { kind: "head", label: "HEADSHOT" }
-          : { kind: "hostile", label: "HOSTILE" };
+          ? { kind: "head", label: "HEADSHOT", hitPoint }
+          : { kind: "hostile", label: "HOSTILE", hitPoint };
       }
       if (obj.userData.survivor) {
         const s = obj.userData.survivor;
         return {
           kind: "safe",
           label: s.rescued ? "SAFE PATIENT ✓" : "SAFE PATIENT – [E] RESCUE",
+          hitPoint,
         };
       }
     }
@@ -1549,15 +1706,15 @@ export class EntityManager {
         const dot = (dx * this._tmpDir.x + dy * this._tmpDir.y + dz * this._tmpDir.z) / dist;
         const perp = dist * Math.sqrt(Math.max(0, 1 - dot * dot));
         if (dot > 0.96 && perp <= 0.58) {
-          return { kind: "cryo", label: "SHOOT: CRYO BLAST" };
+          return { kind: "cryo", label: "SHOOT: CRYO BLAST", hitPoint: b.position.clone() };
         }
       }
     }
 
-    return { kind: "idle", label: "" };
+    return { kind: "idle", label: "", hitPoint: defaultPoint };
   }
 
-  fireDart(camera, customMuzzleWorldPos = null) {
+  fireDart(camera, customMuzzleWorldPos = null, isAiming = false) {
     if (!camera) {
       return { hit: false, type: "miss" };
     }
@@ -1582,19 +1739,19 @@ export class EntityManager {
 
     this.raycaster.set(this._tmpOrigin, this._tmpDir);
     this.raycaster.near = 0.1;
-    this.raycaster.far = wallDist + 0.06;
+    this.raycaster.far = wallDist + 0.08;
 
     const candidates = this._populateShootCandidates(this._rayCandidates);
-    let topHit = null;
     const hits = this.raycaster.intersectObjects(candidates, false);
-    if (hits.length > 0 && hits[0].distance <= wallDist + 0.06) {
-      topHit = hits[0];
+    let topHit = this._resolveHeadPriorityHit(hits, wallDist);
+
+    if (!topHit) {
+      topHit = this._findSnapForgivenHeadHit(this._tmpOrigin, this._tmpDir, wallDist, isAiming ? 0.26 : 0.21);
     }
 
     // Converged Third-Person CQB Raycast:
-    // If an enemy rushes point-blank (< 3.2m in front of Leon's chest), the right-shoulder camera ray
-    // can pass slightly right of their centerline. Cast a converged ray from Leon's pistol muzzle
-    // to the camera aimPoint so point-blank CQB shots ALWAYS connect!
+    // If an enemy rushes point-blank (< 3.8m in front of Keon's chest), cast a converged ray
+    // from the pistol muzzle to the camera aimPoint so point-blank CQB shots ALWAYS connect!
     if (!topHit) {
       this._tmpAimPoint.copy(this._tmpOrigin).addScaledVector(this._tmpDir, wallDist);
       this._tmpMuzzleDir.subVectors(this._tmpAimPoint, muzzleStart);
@@ -1608,10 +1765,11 @@ export class EntityManager {
         this.raycaster.far = muzzleWall + 0.05;
 
         const cqbHits = this.raycaster.intersectObjects(candidates, false);
-        if (cqbHits.length > 0 && cqbHits[0].distance <= muzzleWall + 0.05) {
-          const cObj = cqbHits[0].object;
+        const cqbResolved = this._resolveHeadPriorityHit(cqbHits, muzzleWall);
+        if (cqbResolved) {
+          const cObj = cqbResolved.object;
           if (cObj.userData.enemy || cObj.userData.cryoBarrel || cObj.userData.shootTarget) {
-            topHit = cqbHits[0];
+            topHit = cqbResolved;
           } else if (cObj.userData.survivor) {
             // Register CQB shots fired directly toward a civilian's torso/head
             const sPos = cObj.userData.survivor.position;
@@ -1621,7 +1779,7 @@ export class EntityManager {
             const sLen = Math.hypot(sdx, sdy, sdz) || 1;
             const aimOnSurv = (sdx * this._tmpDir.x + sdy * this._tmpDir.y + sdz * this._tmpDir.z) / sLen;
             if (aimOnSurv >= 0.94) {
-              topHit = cqbHits[0];
+              topHit = cqbResolved;
             }
           }
         }
@@ -1767,6 +1925,7 @@ export class EntityManager {
     // 1. Kicking an intact Cryo-Barrel right in front of you ruptures its valve!
     let cryoTriggered = false;
     let secretBreached = false;
+    let breachedSecretId = null;
     const kTargets = (this.world && this.world.kickTargets) || [];
     for (const kt of kTargets) {
       if (kt.isBreached && kt.isBreached()) continue;
@@ -1779,6 +1938,7 @@ export class EntityManager {
         if (kDot >= 0.15 || kDist <= 1.2) {
           if (kt.triggerBreach()) {
             secretBreached = true;
+            breachedSecretId = kt.id || null;
             this.audio?.playSecretChime?.();
           }
         }
@@ -1858,6 +2018,7 @@ export class EntityManager {
       shattered,
       cryoTriggered,
       secretBreached,
+      secretId: breachedSecretId,
       enemies: shoved,
     };
   }
@@ -2221,6 +2382,7 @@ export class EntityManager {
     let bestDist = maxDist;
     for (const s of this.survivors) {
       if (s.rescued || s.casualty) continue;
+      if (typeof s.isLocked === "function" && s.isLocked()) continue;
       const d = Math.hypot(s.position.x - playerPos.x, s.position.z - playerPos.z);
       const dy = Math.abs(s.position.y + 1.0 - playerPos.y);
       if (d <= bestDist && dy <= 2.0) {
@@ -2256,6 +2418,15 @@ export class EntityManager {
         medGel: 0,
         stampId: null,
         message: `${survivor.id} was lost to friendly fire \u2014 no rescue possible.`,
+      };
+    }
+    if (typeof survivor.isLocked === "function" && survivor.isLocked()) {
+      return {
+        ok: false,
+        darts: 0,
+        medGel: 0,
+        stampId: null,
+        message: `${survivor.id} is sealed inside a locked containment booth.`,
       };
     }
     if (survivor._rescueProcessed) {

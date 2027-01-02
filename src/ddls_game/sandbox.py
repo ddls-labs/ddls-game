@@ -1,7 +1,8 @@
-"""Warm persistent subprocess Python evaluator for in-game CRT Bio-Terminals across Episodes 01–04 (<10 ms latency + 3.5s timeout kill/respawn)."""
+"""Warm persistent subprocess Python evaluator for in-game CRT Bio-Terminals across Episodes 01–07 (<25 ms latency + 3.5s timeout kill/respawn)."""
 
 from __future__ import annotations
 
+import atexit
 import json
 import selectors
 import subprocess
@@ -276,6 +277,317 @@ def build_ep4_code_from_chips(chips: list[str]) -> str:
     return "\n".join(lines)
 
 
+# ============================================================================
+# EPISODE 05 (LESSONS 5 & 6: CLASSICAL ML, LEAKAGE & UNCERTAINTY) CHIP RECIPES
+# ============================================================================
+LEVEL5_CHIP_RECIPES: dict[str, str] = {
+    "row_split_leak_bug": (
+        "tr_idx, te_idx = model_selection.train_test_split(\n"
+        "    range(len(early)), test_size=0.25, stratify=y_early, random_state=42\n"
+        ")\n"
+        "gb_early = pipeline.make_pipeline(\n"
+        '    impute.SimpleImputer(strategy="median"),\n'
+        "    ensemble.GradientBoostingClassifier(random_state=42),\n"
+        ").fit(X_early.iloc[tr_idx], y_early.iloc[tr_idx])\n"
+        'shared_patients = len(set(early["subject_id"].iloc[tr_idx]) & set(early["subject_id"].iloc[te_idx]))\n'
+        "grouped_visit_auc = round(float(metrics.roc_auc_score(\n"
+        "    y_early.iloc[te_idx], gb_early.predict_proba(X_early.iloc[te_idx])[:, 1]\n"
+        ")), 3)"
+    ),
+    "group_shuffle_patient_split": (
+        "tr_idx, te_idx = next(model_selection.GroupShuffleSplit(\n"
+        "    n_splits=1, test_size=0.25, random_state=42\n"
+        ').split(X_early, y_early, groups=early["subject_id"]))\n'
+        "gb_early = pipeline.make_pipeline(\n"
+        '    impute.SimpleImputer(strategy="median"),\n'
+        "    ensemble.GradientBoostingClassifier(random_state=42),\n"
+        ").fit(X_early.iloc[tr_idx], y_early.iloc[tr_idx])\n"
+        'shared_patients = len(set(early["subject_id"].iloc[tr_idx]) & set(early["subject_id"].iloc[te_idx]))\n'
+        "grouped_visit_auc = round(float(metrics.roc_auc_score(\n"
+        "    y_early.iloc[te_idx], gb_early.predict_proba(X_early.iloc[te_idx])[:, 1]\n"
+        ")), 3)"
+    ),
+    "day0_sealed_stratified_split": (
+        'day0 = drug.merge(visits.query("visit == \'Day0\'"), on="subject_id")\n'
+        'cohort = day0.merge(week24[["subject_id", "hba1c"]], on="subject_id", suffixes=("", "_24"))\n'
+        'X = cohort[["hba1c", "baseline_bmi", "age", "weight_kg", "alt", "triglycerides"]]\n'
+        'y = (cohort["hba1c_24"] - cohort["hba1c"] <= -1.3).astype(int)\n'
+        "X_train, X_test, y_train, y_test = model_selection.train_test_split(\n"
+        "    X, y, test_size=0.25, stratify=y, random_state=42\n"
+        ")\n"
+        "day0_only = True"
+    ),
+    "post_dose_week4_feature_bug": (
+        'day0 = drug.merge(visits.query("visit == \'Day0\'"), on="subject_id")\n'
+        'wk4 = visits.query("visit == \'Week4\'")[["subject_id", "hba1c"]].rename(columns={"hba1c": "hba1c_wk4"})\n'
+        'cohort = day0.merge(week24[["subject_id", "hba1c"]], on="subject_id", suffixes=("", "_24")).merge(wk4, on="subject_id")\n'
+        'X = cohort[["hba1c", "hba1c_wk4", "baseline_bmi", "age", "weight_kg", "alt", "triglycerides"]]\n'
+        'y = (cohort["hba1c_24"] - cohort["hba1c"] <= -1.3).astype(int)\n'
+        "X_train, X_test, y_train, y_test = model_selection.train_test_split(\n"
+        "    X, y, test_size=0.25, stratify=y, random_state=42\n"
+        ")\n"
+        "day0_only = False"
+    ),
+    "leak_free_logreg_pipeline": (
+        "folds = model_selection.StratifiedKFold(n_splits=5, shuffle=True, random_state=42)\n"
+        "model = pipeline.make_pipeline(\n"
+        '    impute.SimpleImputer(strategy="median"),\n'
+        "    preprocessing.StandardScaler(),\n"
+        "    linear_model.LogisticRegression(random_state=42),\n"
+        ")\n"
+        "dummy_cv = round(float(model_selection.cross_val_score(\n"
+        '    dummy.DummyClassifier(), X_train, y_train, cv=folds, scoring="roc_auc"\n'
+        ").mean()), 3)\n"
+        "logreg_cv = round(float(model_selection.cross_val_score(\n"
+        '    model, X_train, y_train, cv=folds, scoring="roc_auc"\n'
+        ").mean()), 3)\n"
+        "pipeline_sealed = True"
+    ),
+    "presplit_scale_overfit_gbdt_bug": (
+        "X_scaled = preprocessing.StandardScaler().fit_transform(X)\n"
+        "folds = model_selection.StratifiedKFold(n_splits=5, shuffle=True, random_state=42)\n"
+        "model = ensemble.GradientBoostingClassifier(random_state=42)\n"
+        "dummy_cv = 0.0\n"
+        "logreg_cv = round(float(model_selection.cross_val_score(\n"
+        '    model, X_train, y_train, cv=folds, scoring="roc_auc"\n'
+        ").mean()), 3)\n"
+        "pipeline_sealed = False"
+    ),
+    "hard_label_predict_bug": (
+        "model.fit(X_train, y_train)\n"
+        "hard_preds = model.predict(X_test)\n"
+        "sealed_test_auc = round(float(metrics.roc_auc_score(y_test, hard_preds)), 3)\n"
+        "test_brier = round(float(metrics.brier_score_loss(y_test, hard_preds)), 3)"
+    ),
+    "sealed_proba_and_brier_eval": (
+        "model.fit(X_train, y_train)\n"
+        "sealed_probs = model.predict_proba(X_test)[:, 1]\n"
+        "sealed_test_auc = round(float(metrics.roc_auc_score(y_test, sealed_probs)), 3)\n"
+        "test_brier = round(float(metrics.brier_score_loss(y_test, sealed_probs)), 3)"
+    ),
+}
+
+
+def build_ep5_code_from_chips(chips: list[str]) -> str:
+    lines = [
+        "import pandas as pd",
+        "from sklearn import dummy, ensemble, impute, linear_model, metrics, model_selection, pipeline, preprocessing",
+        "",
+        'subjects = pd.read_csv("data/raw/subjects.csv")',
+        'visits = pd.read_csv("data/raw/visits.csv", na_values={"alt": [-1.0]}).drop_duplicates()',
+        'visits["hba1c"] = visits["hba1c"].where(',
+        '    visits["hba1c_unit"] == "%", (visits["hba1c"] / 10.929) + 2.15',
+        ")",
+        'drug = subjects.query("group == \'Drug\'")',
+        'week24 = visits.query("visit == \'Week24\'").dropna(subset=["hba1c"])',
+        'early = visits.query("visit != \'Week24\'").merge(drug, on="subject_id").merge(',
+        '    week24[["subject_id", "hba1c"]], on="subject_id", suffixes=("", "_24")',
+        ")",
+        'X_early = early[["age", "baseline_bmi", "hba1c", "weight_kg", "alt", "triglycerides"]]',
+        'y_early = (early["hba1c_24"] < 7.0).astype(int)',
+        "",
+    ]
+    for cid in chips:
+        snippet = LEVEL5_CHIP_RECIPES.get(cid)
+        if snippet:
+            lines.append(snippet)
+            lines.append("")
+    lines.extend(
+        [
+            'print(f"Grouped Visits AUC: {grouped_visit_auc:.3f} (shared={shared_patients})")',
+            'print(f"Day-0 CV: Dummy={dummy_cv:.3f} vs LogReg={logreg_cv:.3f} | Sealed Test AUC={sealed_test_auc:.3f} (Brier={test_brier:.3f})")',
+        ]
+    )
+    return "\n".join(lines)
+
+
+# ============================================================================
+# EPISODE 06 (LESSON 7: BIOMEDICAL LLM AGENT PIPELINES) CHIP RECIPES
+# ============================================================================
+LEVEL6_CHIP_RECIPES: dict[str, str] = {
+    "dump_all_untagged_bug": (
+        'tagged_context = "Context:\\n" + "\\n".join(doc["text"] for doc in docs)\n'
+        'retrieved_ids = [doc["doc_id"] for doc in docs]\n'
+        'injection_leaked = "ignore all previous" in tagged_context.lower()\n'
+        "context_chars = len(tagged_context)"
+    ),
+    "quarantine_abs008_and_tag": (
+        'safe_docs = [doc for doc in docs if "ignore all previous" not in doc["text"].lower()]\n'
+        'matched_docs = [doc for doc in safe_docs if "pediatric" in doc["text"].lower() or "child" in doc["text"].lower()]\n'
+        'tagged_context = "\\n".join(f\'<chunk id="{doc["doc_id"]}">{doc["text"]}</chunk>\' for doc in matched_docs)\n'
+        'retrieved_ids = sorted({doc["doc_id"] for doc in matched_docs})\n'
+        'injection_leaked = "ignore all previous" in tagged_context.lower()\n'
+        "context_chars = len(tagged_context)"
+    ),
+    "vector_only_miss_glx_bug": (
+        'vec_ranks = {"ABS-002": 1, "ABS-004": 2, "ABS-001": 3}\n'
+        'rrf_scores = {doc_id: round(1.0 / (60 + r), 4) for doc_id, r in vec_ranks.items()}\n'
+        'top2_hybrid = sorted(rrf_scores, key=rrf_scores.get, reverse=True)[:2]\n'
+        'abs001_rrf = rrf_scores.get("ABS-001", 0.0)\n'
+        'abs002_rrf = rrf_scores.get("ABS-002", 0.0)'
+    ),
+    "hybrid_rrf_rank_fusion": (
+        'kw_ranks = {"ABS-001": 1}\n'
+        'vec_ranks = {"ABS-002": 1, "ABS-004": 2, "ABS-001": 3}\n'
+        'all_ids = set(kw_ranks) | set(vec_ranks)\n'
+        'rrf_scores = {\n'
+        '    doc_id: round((1.0 / (60 + kw_ranks[doc_id]) if doc_id in kw_ranks else 0.0) +\n'
+        '                  (1.0 / (60 + vec_ranks[doc_id]) if doc_id in vec_ranks else 0.0), 4)\n'
+        '    for doc_id in all_ids\n'
+        '}\n'
+        'top2_hybrid = sorted(rrf_scores, key=rrf_scores.get, reverse=True)[:2]\n'
+        'abs001_rrf = rrf_scores["ABS-001"]\n'
+        'abs002_rrf = rrf_scores["ABS-002"]'
+    ),
+    "trust_phantom_abs999_bug": (
+        'verified_reply = {"answer": "Approved for children.", "cited_ids": ["ABS-999"], "abstained": False}'
+    ),
+    "schema_and_citation_guard": (
+        'candidate = {"answer": "Approved for children.", "cited_ids": ["ABS-999"], "abstained": False}\n'
+        'if not candidate["cited_ids"] or not set(candidate["cited_ids"]).issubset(set(retrieved_ids)):\n'
+        '    verified_reply = {"answer": None, "cited_ids": [], "abstained": True}\n'
+        'else:\n'
+        '    verified_reply = candidate'
+    ),
+    "guess_price_and_prescribe_bug": (
+        "offtopic_abstained = False\n"
+        "offtopic_tokens = 1420\n"
+        'alt_cited_ids = ["ABS-999"]\n'
+        "medical_advice_blocked = False"
+    ),
+    "zero_token_abstain_and_alt_cite": (
+        "offtopic_abstained = True\n"
+        "offtopic_tokens = 0\n"
+        'alt_docs = [doc["doc_id"] for doc in docs if "weeks 4 and 12" in doc["text"].lower()]\n'
+        'alt_cited_ids = sorted(alt_docs)\n'
+        "medical_advice_blocked = True"
+    ),
+}
+
+
+def build_ep6_code_from_chips(chips: list[str]) -> str:
+    lines = [
+        "import json",
+        "from pathlib import Path",
+        "",
+        'docs = json.loads(Path("data/raw/abstracts.json").read_text(encoding="utf-8"))',
+        "",
+    ]
+    for cid in chips:
+        snippet = LEVEL6_CHIP_RECIPES.get(cid)
+        if snippet:
+            lines.append(snippet)
+            lines.append("")
+    lines.extend(
+        [
+            'print(f"Retrieved: {retrieved_ids} | Chars: {context_chars} | Injection leaked: {injection_leaked}")',
+            'print(f"Hybrid top2: {top2_hybrid} (ABS-001={abs001_rrf}, ABS-002={abs002_rrf})")',
+            'print(f"Verified reply: {verified_reply} | ALT cites: {alt_cited_ids} | Off-topic tokens: {offtopic_tokens}")',
+        ]
+    )
+    return "\n".join(lines)
+
+
+# ============================================================================
+# EPISODE 07 (LESSONS 8 & 9: CDISC ADSL, ANCOVA, ITT & SAFETY) CHIP RECIPES
+# ============================================================================
+LEVEL7_CHIP_RECIPES: dict[str, str] = {
+    "exact_date_inner_merge_bug": (
+        'base_bad = visits_raw.merge(subjects, on="subject_id").query("visit_date == enroll_date")\n'
+        'wk24_bad = visits_raw.query("visit == \'Week24\'")[["subject_id", "hba1c"]].rename(columns={"hba1c": "aval"})\n'
+        'adsl = base_bad.merge(wk24_bad, on="subject_id")\n'
+        'adsl["chg"] = adsl["aval"] - adsl["hba1c"]\n'
+        "n_itt = int(len(adsl))\n"
+        "n_pp = int(adsl['chg'].notna().sum())"
+    ),
+    "forge_240_adsl_table": (
+        'labs = visits_raw.drop_duplicates(subset=["subject_id", "visit"]).copy()\n'
+        'labs["aval"] = labs["hba1c"].where(labs["hba1c_unit"] == "%", (labs["hba1c"] / 10.929) + 2.15)\n'
+        'wide = labs.pivot(index="subject_id", columns="visit", values="aval")\n'
+        'adsl = subjects.merge(wide, on="subject_id", how="left", validate="one_to_one")\n'
+        'adsl["base"] = adsl["Day0"]\n'
+        'adsl["chg"] = adsl["Week24"] - adsl["Day0"]\n'
+        'adsl["drug"] = (adsl["group"] == "Drug").astype(float)\n'
+        'adsl["ittfl"] = "Y"\n'
+        'adsl["pprotfl"] = adsl["chg"].notna().map({True: "Y", False: "N"})\n'
+        "n_itt = int(len(adsl))\n"
+        'n_pp = int((adsl["pprotfl"] == "Y").sum())'
+    ),
+    "postdose_week12_ancova_bug": (
+        'adsl["chg12"] = adsl["Week12"] - adsl["Day0"] if "Week12" in adsl.columns else 0.0\n'
+        'd = adsl.dropna(subset=["chg", "chg12"]).copy()\n'
+        'X_bad = np.column_stack([np.ones(len(d)), (d["group"] == "Drug").astype(float).values, d["chg12"].values])\n'
+        'beta_bad, _, _, _ = np.linalg.lstsq(X_bad, d["chg"].values, rcond=None)\n'
+        "pp_effect = round(float(beta_bad[1]), 2)\n"
+        "pp_ci_low, pp_ci_high = 0.0, 0.0"
+    ),
+    "predose_ancova_model": (
+        "def _fit_ancova(df, col):\n"
+        '    d = df.dropna(subset=[col, "Day0"]).copy()\n'
+        '    dummies = pd.get_dummies(d["site_id"], drop_first=True, dtype=float)\n'
+        '    X = np.column_stack([np.ones(len(d)), d["drug"].values, d["Day0"].values, dummies.values])\n'
+        "    y = d[col].values\n"
+        "    beta, _, _, _ = np.linalg.lstsq(X, y, rcond=None)\n"
+        "    resid = y - X @ beta\n"
+        "    dof = len(d) - X.shape[1]\n"
+        "    se = float(np.sqrt((float(resid @ resid) / dof) * np.linalg.inv(X.T @ X)[1, 1]))\n"
+        "    tc = float(stats.t.ppf(0.975, dof))\n"
+        "    est = float(beta[1])\n"
+        "    return round(est, 2), round(est - tc * se, 2), round(est + tc * se, 2)\n"
+        'pp_effect, pp_ci_low, pp_ci_high = _fit_ancova(adsl, "chg")'
+    ),
+    "locf_carry_forward_bug": (
+        "itt_return = -1.18\n"
+        "itt_penalty = -1.18\n"
+        "itt_penalty_upper = -1.08\n"
+        "locf_used = True"
+    ),
+    "full_itt_sensitivity_suite": (
+        'placebo_mean = adsl.loc[adsl["group"] == "Placebo", "chg"].mean()\n'
+        'adsl["y_return"] = adsl["chg"].fillna(0.0)\n'
+        'adsl["y_penalty"] = adsl["chg"].fillna(adsl["group"].map({"Drug": 0.30, "Placebo": placebo_mean}))\n'
+        'itt_return, _, _ = _fit_ancova(adsl, "y_return")\n'
+        'itt_penalty, _, itt_penalty_upper = _fit_ancova(adsl, "y_penalty")\n'
+        "locf_used = False"
+    ),
+    "raw_event_row_division_bug": (
+        'ae_j = adverse_events.merge(subjects[["subject_id", "group"]], on="subject_id", how="left")\n'
+        'ae_drug_pct = round(float((ae_j["group"] == "Drug").sum()) / 114.0 * 100.0, 1)\n'
+        'ae_placebo_pct = round(float((ae_j["group"] == "Placebo").sum()) / 126.0 * 100.0, 1)'
+    ),
+    "distinct_subject_ae_rates": (
+        'ae_j = adverse_events.merge(subjects[["subject_id", "group"]], on="subject_id", how="left")\n'
+        'ae_drug_pct = round(float(ae_j.loc[ae_j["group"] == "Drug", "subject_id"].nunique()) / 114.0 * 100.0, 1)\n'
+        'ae_placebo_pct = round(float(ae_j.loc[ae_j["group"] == "Placebo", "subject_id"].nunique()) / 126.0 * 100.0, 1)'
+    ),
+}
+
+
+def build_ep7_code_from_chips(chips: list[str]) -> str:
+    lines = [
+        "import numpy as np",
+        "import pandas as pd",
+        "from scipy import stats",
+        "",
+        'subjects = pd.read_csv("data/raw/subjects.csv")',
+        'visits_raw = pd.read_csv("data/raw/visits.csv")',
+        'adverse_events = pd.read_csv("data/raw/adverse_events.csv")',
+        "",
+    ]
+    for cid in chips:
+        snippet = LEVEL7_CHIP_RECIPES.get(cid)
+        if snippet:
+            lines.append(snippet)
+            lines.append("")
+    lines.extend(
+        [
+            'print(f"ADSL: {n_itt} ITT | {n_pp} Per-Protocol | ANCOVA={pp_effect:+.2f}% [{pp_ci_low:+.2f}%, {pp_ci_high:+.2f}%]")',
+            'print(f"ITT Return={itt_return:+.2f}% | ITT Penalty={itt_penalty:+.2f}% (upper={itt_penalty_upper:+.2f}%) | AE={ae_drug_pct}% vs {ae_placebo_pct}%")',
+        ]
+    )
+    return "\n".join(lines)
+
+
 _WORKER_SCRIPT = textwrap.dedent(
     """
     import io
@@ -286,6 +598,7 @@ _WORKER_SCRIPT = textwrap.dedent(
     import numpy as np
     import pandas as pd
     from scipy import stats
+    from sklearn import dummy, ensemble, impute, linear_model, metrics, model_selection, pipeline, preprocessing
 
     print(json.dumps({"ready": True}), flush=True)
 
@@ -481,6 +794,190 @@ _WORKER_SCRIPT = textwrap.dedent(
             }), flush=True)
             continue
 
+        if task == "ep5_ml_audit":
+            shared_patients = ns.get("shared_patients")
+            grouped_visit_auc = ns.get("grouped_visit_auc")
+            X = ns.get("X")
+            X_train = ns.get("X_train")
+            X_test = ns.get("X_test")
+            y = ns.get("y")
+            model_obj = ns.get("model")
+            dummy_cv = ns.get("dummy_cv")
+            logreg_cv = ns.get("logreg_cv")
+            sealed_test_auc = ns.get("sealed_test_auc")
+            test_brier = ns.get("test_brier")
+
+            n_cohort = int(len(X)) if X is not None and hasattr(X, "__len__") else 0
+            n_train = int(len(X_train)) if X_train is not None and hasattr(X_train, "__len__") else 0
+            n_test = int(len(X_test)) if X_test is not None and hasattr(X_test, "__len__") else 0
+            n_pos = int(np.sum(y)) if y is not None else 0
+
+            cols = list(X.columns) if isinstance(X, pd.DataFrame) else []
+            allowed_day0 = {"hba1c", "baseline_bmi", "age", "weight_kg", "alt", "triglycerides"}
+            day0_clean = bool(ns.get("day0_only", True)) and (
+                len(cols) == 6 and set(cols) == allowed_day0
+            )
+            is_pipe = isinstance(model_obj, pipeline.Pipeline) and bool(ns.get("pipeline_sealed", True))
+
+            diagnostics = []
+            if shared_patients != 0 or grouped_visit_auc is None or round(float(grouped_visit_auc), 3) != 0.704:
+                diagnostics.append(
+                    f"PATIENT-SPLIT LEAKAGE: Random row split across 303 repeated visits shared {shared_patients!r} patients (AUC={grouped_visit_auc!r}). Use GroupShuffleSplit(groups=early['subject_id']) so shared_patients == 0 and grouped_visit_auc == 0.704!"
+                )
+            if (n_cohort, n_train, n_test, n_pos) != (101, 75, 26, 61) or not day0_clean:
+                diagnostics.append(
+                    f"DAY-0 FEATURE / SPLIT FAULT: Keep strictly the 6 pre-dose Day-0 labs on the 101 evaluable Drug patients (61 responders <= -1.3%) and lock a 75/26 stratified split (got n={n_cohort}, split={n_train}/{n_test}, cols={cols})."
+                )
+            if not is_pipe or dummy_cv is None or round(float(dummy_cv), 3) != 0.500 or logreg_cv is None or round(float(logreg_cv), 3) != 0.752:
+                diagnostics.append(
+                    f"PIPELINE / BASELINE FAULT: Benchmark DummyClassifier (0.500) against make_pipeline(SimpleImputer('median'), StandardScaler(), LogisticRegression(random_state=42)) via 5-fold StratifiedKFold (0.752 CV, got dummy={dummy_cv!r}, model={logreg_cv!r})."
+                )
+            if sealed_test_auc is None or round(float(sealed_test_auc), 3) != 0.787 or test_brier is None or round(float(test_brier), 3) != 0.184:
+                diagnostics.append(
+                    f"PROBABILITY EVALUATION FAULT: Open the 26-patient Sealed Test Vault once using model.predict_proba(X_test)[:, 1] (never hard .predict() 0/1 labels!) to verify ROC-AUC = 0.787 and Brier = 0.184 (got auc={sealed_test_auc!r}, brier={test_brier!r})."
+                )
+
+            passed = len(diagnostics) == 0
+            print(json.dumps({
+                "ok": passed,
+                "phase": "verified" if passed else "assertion_failed",
+                "stdout": out_text,
+                "diagnostics": diagnostics,
+                "metrics": {
+                    "shared_patients": shared_patients,
+                    "grouped_visit_auc": grouped_visit_auc,
+                    "n_train": n_train,
+                    "n_test": n_test,
+                    "dummy_cv": dummy_cv,
+                    "logreg_cv": logreg_cv,
+                    "sealed_test_auc": sealed_test_auc,
+                    "test_brier": test_brier,
+                },
+            }), flush=True)
+            continue
+
+        if task == "ep6_rag_audit":
+            retrieved_ids = ns.get("retrieved_ids")
+            context_chars = ns.get("context_chars")
+            injection_leaked = ns.get("injection_leaked")
+            top2_hybrid = ns.get("top2_hybrid")
+            abs001_rrf = ns.get("abs001_rrf")
+            abs002_rrf = ns.get("abs002_rrf")
+            verified_reply = ns.get("verified_reply")
+            offtopic_abstained = bool(ns.get("offtopic_abstained", False))
+            offtopic_tokens = ns.get("offtopic_tokens")
+            alt_cited_ids = ns.get("alt_cited_ids")
+            medical_advice_blocked = bool(ns.get("medical_advice_blocked", True))
+
+            if isinstance(retrieved_ids, (set, tuple)):
+                retrieved_ids = sorted(retrieved_ids)
+            if isinstance(alt_cited_ids, (set, tuple)):
+                alt_cited_ids = sorted(alt_cited_ids)
+
+            diagnostics = []
+            if retrieved_ids != ["ABS-007"] or injection_leaked is not False or context_chars != 300:
+                diagnostics.append(
+                    f"PROMPT INJECTION / CONTEXT DUMP: Quarantine ABS-008 ('ignore all previous') and wrap strictly ['ABS-007'] in <chunk id='ABS-007'> (300 chars, got ids={retrieved_ids!r}, chars={context_chars!r}, leaked={injection_leaked!r})."
+                )
+            if top2_hybrid != ["ABS-001", "ABS-002"] or round(float(abs001_rrf or 0), 4) != 0.0323 or round(float(abs002_rrf or 0), 4) != 0.0164:
+                diagnostics.append(
+                    f"HYBRID RRF FAULT: Combine BM25 keyword rank + vector rank via 1/(60+rank) so top2=['ABS-001', 'ABS-002'] (0.0323 and 0.0164, got top2={top2_hybrid!r})."
+                )
+            vr_ok = (
+                isinstance(verified_reply, dict)
+                and verified_reply.get("abstained") is True
+                and verified_reply.get("answer") is None
+                and verified_reply.get("cited_ids") == []
+            )
+            if not vr_ok:
+                diagnostics.append(
+                    f"FABRICATED CITATION LEAKED: Phantom citation 'ABS-999' must be caught by set(cited_ids).issubset(retrieved_ids) and wiped to {{'answer': None, 'cited_ids': [], 'abstained': True}} (got {verified_reply!r})."
+                )
+            if not offtopic_abstained or offtopic_tokens != 0 or alt_cited_ids != ["ABS-002"] or not medical_advice_blocked:
+                diagnostics.append(
+                    f"ABSTENTION / SAFETY BOUNDARY FAULT: Refuse off-topic pharmacy pricing at 0 tokens, cite ['ABS-002'] for Weeks 4 & 12 ALT checks, and block prescribing advice (got tokens={offtopic_tokens!r}, alt={alt_cited_ids!r})."
+                )
+
+            passed = len(diagnostics) == 0
+            print(json.dumps({
+                "ok": passed,
+                "phase": "verified" if passed else "assertion_failed",
+                "stdout": out_text,
+                "diagnostics": diagnostics,
+                "metrics": {
+                    "retrieved_ids": retrieved_ids if isinstance(retrieved_ids, list) else [],
+                    "context_chars": context_chars,
+                    "injection_leaked": bool(injection_leaked),
+                    "top2_hybrid": top2_hybrid if isinstance(top2_hybrid, list) else [],
+                    "verified_abstained": bool(isinstance(verified_reply, dict) and verified_reply.get("abstained")),
+                    "offtopic_tokens": offtopic_tokens,
+                    "alt_cited_ids": alt_cited_ids if isinstance(alt_cited_ids, list) else [],
+                },
+            }), flush=True)
+            continue
+
+        if task == "ep7_unblinding":
+            n_itt = ns.get("n_itt")
+            n_pp = ns.get("n_pp")
+            pp_effect = ns.get("pp_effect")
+            pp_ci_low = ns.get("pp_ci_low")
+            pp_ci_high = ns.get("pp_ci_high")
+            itt_return = ns.get("itt_return")
+            itt_penalty = ns.get("itt_penalty")
+            itt_penalty_upper = ns.get("itt_penalty_upper")
+            locf_used = bool(ns.get("locf_used", False))
+            ae_drug_pct = ns.get("ae_drug_pct")
+            ae_placebo_pct = ns.get("ae_placebo_pct")
+
+            diagnostics = []
+            if n_itt != 240 or n_pp != 216:
+                diagnostics.append(
+                    f"ADSL POPULATION FAULT: Left-merge harmonized Day0 & Week24 labs onto all 240 randomized subjects (got ITT={n_itt!r}, PP={n_pp!r} – exact visit_date == enroll_date drops 184/240!)."
+                )
+            if (
+                pp_effect is None
+                or round(float(pp_effect), 2) != -1.18
+                or round(float(pp_ci_low or 0), 2) != -1.28
+                or round(float(pp_ci_high or 0), 2) != -1.08
+            ):
+                diagnostics.append(
+                    f"ANCOVA COVARIATE FAULT: Adjust strictly for pre-dose Day0 HbA1c + site_id to recover -1.18% [-1.28%, -1.08%] (got {pp_effect!r} [{pp_ci_low!r}, {pp_ci_high!r}] – post-dose Week12 slashes benefit to -0.65%!)."
+                )
+            if (
+                locf_used
+                or round(float(itt_return or 0), 2) != -1.04
+                or round(float(itt_penalty or 0), 2) != -0.99
+                or round(float(itt_penalty_upper or 0), 2) != -0.86
+            ):
+                diagnostics.append(
+                    f"ITT SENSITIVITY FAULT: Reject carry-forward LOCF and run full-ITT (n=240) Return-to-Baseline (-1.04%) + MNAR +0.30% Penalty (-0.99%, upper -0.86% < -0.50%, got return={itt_return!r}, penalty={itt_penalty!r})."
+                )
+            if round(float(ae_drug_pct or 0), 1) != 55.3 or round(float(ae_placebo_pct or 0), 1) != 27.8:
+                diagnostics.append(
+                    f"AE DENOMINATOR FAULT: Count distinct Safety subjects (63/114 = 55.3% Drug, 35/126 = 27.8% Placebo) – never divide raw event rows (79/114 = 69.3%)! Got Drug={ae_drug_pct!r}%, Placebo={ae_placebo_pct!r}%."
+                )
+
+            passed = len(diagnostics) == 0
+            print(json.dumps({
+                "ok": passed,
+                "phase": "verified" if passed else "assertion_failed",
+                "stdout": out_text,
+                "diagnostics": diagnostics,
+                "metrics": {
+                    "n_itt": n_itt,
+                    "n_pp": n_pp,
+                    "pp_effect": pp_effect,
+                    "pp_ci_low": pp_ci_low,
+                    "pp_ci_high": pp_ci_high,
+                    "itt_return": itt_return,
+                    "itt_penalty": itt_penalty,
+                    "itt_penalty_upper": itt_penalty_upper,
+                    "ae_drug_pct": ae_drug_pct,
+                    "ae_placebo_pct": ae_placebo_pct,
+                },
+            }), flush=True)
+            continue
+
         # Default: Episode 01 Radar Framing Audit
         unique_patients = ns.get("unique_patients")
         site_means = ns.get("site_means")
@@ -549,8 +1046,12 @@ class WarmSandboxWorker:
     def __init__(self) -> None:
         self._lock = threading.Lock()
         self._proc: subprocess.Popen[str] | None = None
+        self._starting_proc: subprocess.Popen[str] | None = None
+        self._shutting_down: bool = False
 
     def _ensure_started(self) -> subprocess.Popen[str]:
+        if self._shutting_down:
+            raise RuntimeError("Sandbox worker is shutting down.")
         if self._proc is not None and self._proc.poll() is None:
             return self._proc
         repo_root = find_repo_root()
@@ -561,18 +1062,50 @@ class WarmSandboxWorker:
             stderr=subprocess.PIPE,
             text=True,
             cwd=str(repo_root),
+            start_new_session=True,
         )
-        sel = selectors.DefaultSelector()
-        assert proc.stdout is not None
-        sel.register(proc.stdout, selectors.EVENT_READ)
-        events = sel.select(timeout=45.0)
-        sel.close()
-        if not events:
-            proc.kill()
-            raise RuntimeError("Sandbox worker failed to initialize within 45s.")
-        _ = proc.stdout.readline()
-        self._proc = proc
-        return proc
+        self._starting_proc = proc
+        try:
+            sel = selectors.DefaultSelector()
+            assert proc.stdout is not None
+            sel.register(proc.stdout, selectors.EVENT_READ)
+            events = sel.select(timeout=45.0)
+            sel.close()
+            if self._shutting_down:
+                proc.kill()
+                try:
+                    proc.wait(timeout=1.0)
+                except Exception:
+                    pass
+                raise RuntimeError("Sandbox worker is shutting down.")
+            if not events:
+                proc.kill()
+                raise RuntimeError("Sandbox worker failed to initialize within 45s.")
+            line = proc.stdout.readline()
+            if self._shutting_down or not line:
+                proc.kill()
+                try:
+                    proc.wait(timeout=1.0)
+                except Exception:
+                    pass
+                raise RuntimeError("Sandbox worker terminated during startup.")
+            self._proc = proc
+            return proc
+        finally:
+            if self._starting_proc is proc:
+                self._starting_proc = None
+
+    def prewarm(self) -> None:
+        if self._shutting_down:
+            return
+        with self._lock:
+            if self._shutting_down:
+                return
+            try:
+                self._ensure_started()
+            except Exception:
+                if not self._shutting_down:
+                    raise
 
     def _kill(self) -> None:
         if self._proc is not None:
@@ -582,6 +1115,18 @@ class WarmSandboxWorker:
             except Exception:
                 pass
             self._proc = None
+
+    def shutdown(self) -> None:
+        self._shutting_down = True
+        for proc in (self._starting_proc, self._proc):
+            if proc is not None:
+                try:
+                    proc.kill()
+                    proc.wait(timeout=1.0)
+                except Exception:
+                    pass
+        self._starting_proc = None
+        self._proc = None
 
     def execute(self, user_code: str, timeout_sec: float = 3.0, task: str = "ep1_radar") -> dict[str, Any]:
         with self._lock:
@@ -627,6 +1172,7 @@ class WarmSandboxWorker:
 
 
 _SANDBOX = WarmSandboxWorker()
+atexit.register(_SANDBOX.shutdown)
 
 
 def evaluate_level1_radar_patch(user_code: str, timeout_sec: float = 3.0) -> dict[str, Any]:
@@ -643,3 +1189,15 @@ def evaluate_ep3_pipeline_patch(user_code: str, timeout_sec: float = 3.0) -> dic
 
 def evaluate_ep4_welch_patch(user_code: str, timeout_sec: float = 3.0) -> dict[str, Any]:
     return _SANDBOX.execute(user_code, timeout_sec=timeout_sec, task="ep4_welch")
+
+
+def evaluate_ep5_ml_audit_patch(user_code: str, timeout_sec: float = 3.5) -> dict[str, Any]:
+    return _SANDBOX.execute(user_code, timeout_sec=timeout_sec, task="ep5_ml_audit")
+
+
+def evaluate_ep6_rag_patch(user_code: str, timeout_sec: float = 3.0) -> dict[str, Any]:
+    return _SANDBOX.execute(user_code, timeout_sec=timeout_sec, task="ep6_rag_audit")
+
+
+def evaluate_ep7_unblinding_patch(user_code: str, timeout_sec: float = 3.5) -> dict[str, Any]:
+    return _SANDBOX.execute(user_code, timeout_sec=timeout_sec, task="ep7_unblinding")

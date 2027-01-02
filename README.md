@@ -1,36 +1,61 @@
-# DEAD LIVES // D.D.L.S. (`dead_lives`)
+<div align="center">
+  <img src="assets/ddls-logo.jpg" alt="Data-Driven Life Sciences" width="96" />
+  <h1>DeaD LiveS // D.D.L.S.</h1>
+  <p>
+    <strong>D</strong>ea<strong>D</strong> <strong>L</strong>ive<strong>S</strong> &ndash; an anagram-style letter-play on <strong>D</strong>ata-<strong>D</strong>riven <strong>L</strong>ife <strong>S</strong>ciences (<strong>D.D.L.S.</strong>).
+  </p>
+</div>
 
-Local PS1 / *Resident Evil 2 Remake*-inspired third-person 3D clinical-trial forensics game built with Python and WebGL.
+**DeaD LiveS** is the optional, purely recreational companion game of the **Data-Driven Life Sciences** initiative. Explore a retro PS1 / *Resident Evil 2*-inspired clinical-trial outbreak across 7 underground floors, rescue trial participants, and fix broken Python notebooks and CLI checks – 100% locally in your browser (offline, no accounts, no API keys).
 
-Step into Day 01 as rotational intern **Keon Lennedy** descending floor by floor beneath **Precinct 04** to investigate a compromised Phase II clinical trial, operate physical data-hygiene mechanisms, rescue surviving trial participants, and repair live Python & Jupyter analyses against deterministic synthetic clinical-trial data (`data/raw/`).
-
-Runs **100% locally offline** on macOS, Linux, and Windows with zero cloud API keys, zero external bundlers, and sub-10 ms AST-sandboxed Python evaluation.
+| 3D Facility Exploration | In-Game Python & CLI Tasks |
+| :---: | :---: |
+| ![3D Gameplay](assets/screenshot-gameplay.png) | ![In-Game VS Code Notebook](assets/screenshot-ide.png) |
 
 ---
 
 ## Quickstart
 
+### 1. Install `uv` (Recommended)
+
+[`uv`](https://docs.astral.sh/uv/) manages the Python version and virtual environment automatically. Install it via your OS package manager so it stays tracked and easy to update or remove:
+
+| OS | Command |
+| :--- | :--- |
+| **macOS** *(Homebrew)* | `brew install uv` |
+| **Windows** *(WinGet)* | `winget install --id=astral-sh.uv -e` |
+| **Linux** *(Fedora / Arch)* | `sudo dnf install uv` · `sudo pacman -S uv` |
+| **Linux** *(Ubuntu / Debian)* | `sudo apt install pipx && pipx install uv` |
+
+*(Alternatives: `scoop install main/uv` on Windows; `brew install uv` on Linuxbrew.)*
+
+### 2. Clone the Repository
+
 ```bash
-uv sync
-uv run game
+git clone https://github.com/ddls-labs/dead_lives.git
+cd dead_lives
 ```
 
-Run the automated backend & clinical-data contract self-test across all playable episodes:
+### 3. Sync & Launch
+
+**macOS / Linux:**
 
 ```bash
-uv run game --self-test
+uv sync && .venv/bin/game
 ```
 
----
+**Windows (PowerShell):**
 
-## Playable Campaign Floors
+```powershell
+uv sync; .\.venv\Scripts\game.exe
+```
 
-| Floor | Episode | Engineering Discipline | Signature Mechanics |
-| :--- | :--- | :--- | :--- |
-| **B1** | **Precinct 04: Experimental Trial Outbreak** | Problem Framing & Data Grain | Visual clinical triage, `240` patients vs. `938` visit rows radar console, 5-lane task dispatch switchboard |
-| **B2** | **Server Deck B2: The Bulkhead Motor** | Reproducible Python Systems | 3-shaft `Lockdrive` gears (`Seed = 42`, Docker container, `uv.lock` vs. rusted `pip freeze`), Mr. X-04 corridor audit |
-| **B3** | **Bio-Cistern B3: The Flooded Pipeline** | Data Engineering & Schemas | `mmol/mol -> %` unit converter, 3 cistern drain sluices (`many_to_one` joins & clone vat), atomic Parquet press |
-| **B4** | **Deep Lab B4: Clinical Core & Leak Origin** | Biostatistics & Multiplicity | 3-seal 95% CI Forest-Plot projector, `SiteD` baseline & dropout audit, 20-biomarker Bonferroni laser, `DEV-LAPTOP-07` trace |
+> **IDE Auto-Activation Tip:** After running `uv sync` once, if your IDE (VS Code, Cursor, PyCharm) auto-activates `.venv` in its integrated terminal, just run:
+> ```bash
+> game
+> ```
+
+Running `game` starts a local server (`http://127.0.0.1:8420`) and opens the game automatically in a browser window. Press `Ctrl+C` in the terminal anytime to stop the server.
 
 ---
 
@@ -39,34 +64,12 @@ uv run game --self-test
 | Input | Action |
 | :--- | :--- |
 | `W A S D` + `Shift` | Move & Sprint |
-| `Mouse` | Over-the-Shoulder Camera & Aim |
-| `LMB` | Fire Tranquilizer Dart (headshot = 1 dart, detonate cryo canisters, shoot red shear pins) |
-| `E` | Interact / Rescue Healthy Trial Participants / Operate Terminals |
-| `Q` (or `V`) | Project 3D Floor Wayfinder Path to Active Objective |
-| `F` | Tactical Front Kick (stagger hostiles / breach boarded secret archives) |
-| `H` | Inject Bio Med-Gel (`+55 HP`) |
-| `C` | Open Field Case Files Binder |
-| `P` / `Esc` | Pause & Settings Menu |
-| `Alt + Enter` / `F11` | Toggle Borderless Fullscreen |
-
----
-
-## Architecture & Repository Layout
-
-```text
-dead_lives/
-├── README.md                  # Quickstart, floor guide, controls & architecture
-├── AGENTS.md                  # 3D WebGL, UI ergonomics & sandbox invariants
-├── pyproject.toml             # Python package & `game` CLI entrypoint (uv)
-├── uv.lock                    # Pinned cross-platform lockfile
-├── data/raw/                  # Deterministic 100% synthetic Phase II trial CSVs + JSON (seed=42)
-├── scripts/generate_data.py   # Standard-library deterministic dataset generator
-└── src/ddls_game/
-    ├── cli.py                 # `game` localhost launcher & `--self-test` runner
-    ├── server.py              # ASGI backend & campaign Memory Card persistence
-    ├── sandbox.py             # AST-isolated scientific Python evaluator (<10 ms)
-    └── static/                # Pure ES-module Three.js PS1 WebGL engine, levels, shaders & UI
-```
+| `Mouse` + `RMB` | Look around; hold `RMB` for precision aim & laser sight |
+| `LMB` | Fire tranquilizer dart (tranquilize hostiles & detonate cryo barrels) |
+| `E` | Interact, operate consoles, rescue trial participants |
+| `Q` | Project 3D floor path to current objective |
+| `F` / `H` | Front kick (stagger hostiles & breach secret walls) / Use Med-Gel |
+| `C` / `P` (`Esc`) | Case Files binder / Pause & episode select |
 
 ## License
 

@@ -408,6 +408,186 @@ export function buildTrenchcoatTyrantRig(makeMat, makeBasicMat, makeStdMat) {
 }
 
 /**
+ * Builds a stylized 1998 PS1 Ada Wong-inspired Lead Clinical Biostatistician ("Wada Ong") rig.
+ * Strictly non-overlapping BoxGeometry segments (>= 12mm clearances -> 0 Z-fight pairs) with
+ * swappable right-hand prop tranquilizer pistol vs. warm coffee mug for the Episode 07 Act II reveal.
+ */
+export function buildWadaOngRig(makeMat, makeBasicMat, makeStdMat) {
+  const group = new THREE.Group();
+  const bodyPivot = new THREE.Group();
+  group.add(bodyPivot);
+
+  const dressMat = makeMat({ color: 0x991b24 });
+  const dressDarkMat = makeMat({ color: 0x6f1119 });
+  const harnessMat = makeStdMat({ color: 0x15181e, roughness: 0.44, metalness: 0.42 });
+  const bootMat = makeStdMat({ color: 0x111419, roughness: 0.36, metalness: 0.48 });
+  const skinMat = makeMat({ color: 0xe6c3a8 });
+  const hairMat = makeMat({ color: 0x14161c });
+  const eyeMat = makeBasicMat({ color: 0x1e293b });
+  const lipMat = makeBasicMat({ color: 0xb91c1c });
+  const silverMat = makeStdMat({ color: 0xcbd5e1, roughness: 0.25, metalness: 0.82 });
+  const mugMat = makeMat({ color: 0xf4f3ef });
+  const coffeeMat = makeBasicMat({ color: 0x451a03 });
+  const paperMat = makeMat({ color: 0xf5f0e1 });
+
+  // Legs & high-heeled tactical boots (pivoted at hips y = 0.86)
+  const leftLeg = new THREE.Group();
+  leftLeg.position.set(-0.115, 0.86, 0);
+  const lThigh = new THREE.Mesh(new THREE.BoxGeometry(0.135, 0.36, 0.145), skinMat);
+  lThigh.position.y = -0.18;
+  const lBoot = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.46, 0.185), bootMat);
+  lBoot.position.set(0, -0.62, 0.015);
+  leftLeg.add(lThigh, lBoot);
+
+  const rightLeg = new THREE.Group();
+  rightLeg.position.set(0.115, 0.86, 0);
+  const rThigh = new THREE.Mesh(new THREE.BoxGeometry(0.135, 0.36, 0.145), skinMat);
+  rThigh.position.y = -0.18;
+  // Side thigh holster strictly proud outside right thigh (x: +0.08..+0.13 vs thigh -0.068..+0.068)
+  const rHolster = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.16, 0.1), harnessMat);
+  rHolster.position.set(0.102, -0.16, 0);
+  const rBoot = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.46, 0.185), bootMat);
+  rBoot.position.set(0, -0.62, 0.015);
+  rightLeg.add(rThigh, rHolster, rBoot);
+
+  bodyPivot.add(leftLeg, rightLeg);
+
+  // Fitted crimson dress torso & non-overlapping waist belt / harness (pivoted at y = 0.86)
+  const torso = new THREE.Group();
+  torso.position.set(0, 0.86, 0);
+
+  const skirtPanel = new THREE.Mesh(new THREE.BoxGeometry(0.39, 0.24, 0.22), dressDarkMat);
+  skirtPanel.position.y = -0.14;
+
+  const waistBelt = new THREE.Mesh(new THREE.BoxGeometry(0.37, 0.075, 0.225), harnessMat);
+  waistBelt.position.y = 0.038;
+
+  const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.056, 0.022), silverMat);
+  buckle.position.set(0, 0.038, 0.128);
+
+  const bodice = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.44, 0.22), dressMat);
+  bodice.position.y = 0.312;
+
+  const collarBand = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.052, 0.16), dressDarkMat);
+  collarBand.position.y = 0.574;
+
+  // Tactical harness straps strictly proud of bodice front (z = +0.126 vs bodice maxZ = +0.110)
+  const strapL = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.38, 0.018), harnessMat);
+  strapL.position.set(-0.11, 0.31, 0.126);
+  const strapR = strapL.clone();
+  strapR.position.x = 0.11;
+
+  torso.add(skirtPanel, waistBelt, buckle, bodice, collarBand, strapL, strapR);
+
+  // Articulated Head & sculpted jet-black chin-length bob haircut (y = 0.61 on torso)
+  const headGroup = new THREE.Group();
+  headGroup.position.set(0, 0.61, 0.01);
+
+  const neck = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.055, 0.1), skinMat);
+  neck.position.y = 0.028;
+
+  const skull = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.22, 0.21), skinMat);
+  skull.position.y = 0.175;
+
+  const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.024, 0.016), eyeMat);
+  eyeL.position.set(-0.048, 0.192, 0.118);
+  const eyeR = eyeL.clone();
+  eyeR.position.x = 0.048;
+
+  const lips = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.018, 0.016), lipMat);
+  lips.position.set(0, 0.118, 0.118);
+
+  // Non-overlapping sculpted dark bob hair segments (>= 14mm clear of skull faces)
+  const hairCrown = new THREE.Mesh(new THREE.BoxGeometry(0.236, 0.058, 0.242), hairMat);
+  hairCrown.position.set(0, 0.326, -0.004);
+
+  const hairBack = new THREE.Mesh(new THREE.BoxGeometry(0.236, 0.215, 0.052), hairMat);
+  hairBack.position.set(0, 0.172, -0.146);
+
+  const hairSideL = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.21, 0.185), hairMat);
+  hairSideL.position.set(-0.14, 0.175, -0.005);
+
+  const hairSideR = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.21, 0.185), hairMat);
+  hairSideR.position.set(0.14, 0.175, -0.005);
+
+  const hairBang = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.052, 0.032), hairMat);
+  hairBang.position.set(-0.02, 0.274, 0.128);
+
+  headGroup.add(neck, skull, eyeL, eyeR, lips, hairCrown, hairBack, hairSideL, hairSideR, hairBang);
+  torso.add(headGroup);
+
+  // Articulated Arms (clear of bodice x = +-0.19)
+  const leftArm = new THREE.Group();
+  leftArm.rotation.order = "YXZ";
+  leftArm.position.set(-0.268, 0.49, 0);
+  const lUpper = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.23, 0.11), dressMat);
+  lUpper.position.y = -0.115;
+  const lFore = new THREE.Mesh(new THREE.BoxGeometry(0.092, 0.2, 0.096), skinMat);
+  lFore.position.y = -0.345;
+  const lGlove = new THREE.Mesh(new THREE.BoxGeometry(0.098, 0.1, 0.105), harnessMat);
+  lGlove.position.y = -0.51;
+
+  // Clinical audit clipboard in left hand
+  const clipboard = new THREE.Group();
+  clipboard.position.set(0, -0.52, 0.14);
+  clipboard.rotation.x = -0.35;
+  const board = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.28, 0.018), harnessMat);
+  const sheet = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.23, 0.014), paperMat);
+  sheet.position.z = 0.02;
+  clipboard.add(board, sheet);
+  leftArm.add(lUpper, lFore, lGlove, clipboard);
+
+  const rightArm = new THREE.Group();
+  rightArm.rotation.order = "YXZ";
+  rightArm.position.set(0.268, 0.49, 0);
+  const rUpper = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.23, 0.11), dressMat);
+  rUpper.position.y = -0.115;
+  const rFore = new THREE.Mesh(new THREE.BoxGeometry(0.092, 0.2, 0.096), skinMat);
+  rFore.position.y = -0.345;
+  const rGlove = new THREE.Mesh(new THREE.BoxGeometry(0.098, 0.1, 0.105), harnessMat);
+  rGlove.position.y = -0.51;
+
+  // Prop tranquilizer pistol (visible in Ep06 ambush & Ep07 Act I)
+  const propPistol = new THREE.Group();
+  propPistol.position.set(0, -0.53, 0.12);
+  const pBody = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.058, 0.22), silverMat);
+  pBody.position.set(0, 0.02, 0.06);
+  const pGrip = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.1, 0.056), harnessMat);
+  pGrip.position.set(0, -0.062, -0.015);
+  propPistol.add(pBody, pGrip);
+
+  // Warm coffee mug (swapped in during Ep07 Act II onboarding reveal!)
+  const coffeeMug = new THREE.Group();
+  coffeeMug.position.set(0, -0.52, 0.11);
+  coffeeMug.visible = false;
+  const mugBody = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.115, 0.095), mugMat);
+  const mugTop = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.014, 0.075), coffeeMat);
+  mugTop.position.y = 0.068;
+  coffeeMug.add(mugBody, mugTop);
+
+  rightArm.add(rUpper, rFore, rGlove, propPistol, coffeeMug);
+
+  torso.add(leftArm, rightArm);
+  bodyPivot.add(torso);
+
+  return {
+    group,
+    bodyPivot,
+    torso,
+    headGroup,
+    leftArm,
+    rightArm,
+    leftLeg,
+    rightLeg,
+    propPistol,
+    coffeeMug,
+    clipboard,
+  };
+}
+
+export const buildVadaAngRig = buildWadaOngRig;
+
+/**
  * Builds a clean, non-overlapping 3D Mechanical Gear / Cog Wheel mesh group (8 teeth + rim + hub).
  */
 export function build3DGearProp(makeStdMat, opts = {}) {
@@ -818,15 +998,25 @@ export function createWorldKit(scene, textures = {}, makeSignTexture = null, wor
     parent.add(mesh);
 
     if (opts.collide) {
+      let wx = x;
+      let wy = y;
+      let wz = z;
+      if (parent !== worldGroup) {
+        parent.updateWorldMatrix(true, false);
+        const wp = new THREE.Vector3(x, y, z).applyMatrix4(parent.matrixWorld);
+        wx = wp.x;
+        wy = wp.y;
+        wz = wp.z;
+      }
       if (!opts.rotY && !opts.rotX && !opts.rotZ) {
         const pad = opts.pad || 0;
         const col = addCollider(
-          x - w * 0.5 - pad,
-          x + w * 0.5 + pad,
-          y - h * 0.5,
-          y + h * 0.5,
-          z - d * 0.5 - pad,
-          z + d * 0.5 + pad,
+          wx - w * 0.5 - pad,
+          wx + w * 0.5 + pad,
+          wy - h * 0.5,
+          wy + h * 0.5,
+          wz - d * 0.5 - pad,
+          wz + d * 0.5 + pad,
           opts.colliderId || opts.name || "",
           opts.enabled !== false
         );
@@ -837,12 +1027,12 @@ export function createWorldKit(scene, textures = {}, makeSignTexture = null, wor
         const hw = (w * cos + d * sin) * 0.5;
         const hd = (w * sin + d * cos) * 0.5;
         const col = addCollider(
-          x - hw,
-          x + hw,
-          y - h * 0.5,
-          y + h * 0.5,
-          z - hd,
-          z + hd,
+          wx - hw,
+          wx + hw,
+          wy - h * 0.5,
+          wy + h * 0.5,
+          wz - hd,
+          wz + hd,
           opts.colliderId || opts.name || "",
           opts.enabled !== false
         );
@@ -1055,6 +1245,7 @@ export function createWorldKit(scene, textures = {}, makeSignTexture = null, wor
         if (child.isMesh) meshes.push(child);
       });
     }
+    let _enabled = spec.enabled !== false;
     const item = {
       id: spec.id,
       type: spec.type,
@@ -1070,8 +1261,18 @@ export function createWorldKit(scene, textures = {}, makeSignTexture = null, wor
       pickupVisual: spec.pickupVisual || null,
       callout: spec.callout || null,
       radius: spec.radius || 2.35,
-      enabled: spec.enabled !== false,
-      active: spec.enabled !== false,
+      get enabled() {
+        return _enabled;
+      },
+      set enabled(v) {
+        _enabled = Boolean(v);
+      },
+      get active() {
+        return _enabled;
+      },
+      set active(v) {
+        _enabled = Boolean(v);
+      },
       collected: false,
       inspected: false,
       amount: spec.amount || 0,
@@ -1109,6 +1310,16 @@ export function createWorldKit(scene, textures = {}, makeSignTexture = null, wor
           if (this.callout.ringMesh) this.callout.ringMesh.visible = false;
         }
       },
+      restore() {
+        this.collected = false;
+        this.enabled = true;
+        this.active = true;
+        if (this.pickupVisual) this.pickupVisual.visible = true;
+        if (this.callout) {
+          this.callout.arHidden = false;
+          if (this.callout.ringMesh) this.callout.ringMesh.visible = true;
+        }
+      },
       markInspected() {
         this.inspected = true;
         if (this.callout) {
@@ -1133,6 +1344,15 @@ export function createWorldKit(scene, textures = {}, makeSignTexture = null, wor
   }
 
   const darkSteelMat = makeStdMat({ color: 0x334155, roughness: 0.44, metalness: 0.65 });
+  function makeSectionDoorMat(repeatX = 2, repeatY = 2) {
+    return makeStdMat({
+      map: resolveTex(["metalDoor", "morgueSteel"], repeatX, repeatY, "#2b323b", "#1c2127"),
+      color: 0x949fad,
+      roughness: 0.42,
+      metalness: 0.62,
+    });
+  }
+  const sectionDoorMat = makeSectionDoorMat(2, 2);
   const hazardMat = makeMat({
     map: resolveTex(["hazardStripe", "hazard"], 2, 1, "#ca8a04", "#18181b"),
     color: 0xfacc15,
@@ -1739,6 +1959,7 @@ export function createWorldKit(scene, textures = {}, makeSignTexture = null, wor
     makeBasicMat,
     makeSignMat,
     makeStdMat,
+    makeSectionDoorMat,
     resolveTex,
     addCollider,
     addBox,
@@ -1756,6 +1977,7 @@ export function createWorldKit(scene, textures = {}, makeSignTexture = null, wor
     updateSharedVisuals,
     materials: {
       darkSteelMat,
+      sectionDoorMat,
       hazardMat,
       cyanGlowMat,
       whiteMedMat,

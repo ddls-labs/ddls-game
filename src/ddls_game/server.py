@@ -1,7 +1,8 @@
-"""Local Starlette ASGI server exposing data/raw/ ground-truth telemetry and live Python terminal execution for Episodes 01–04."""
+"""Local Starlette ASGI server exposing data/raw/ ground-truth telemetry and live Python terminal execution for Episodes 01–07."""
 
 from __future__ import annotations
 
+import asyncio
 from contextlib import asynccontextmanager
 import json
 import os
@@ -23,14 +24,23 @@ from ddls_game.sandbox import (
     LEVEL2_CHIP_RECIPES,
     LEVEL3_CHIP_RECIPES,
     LEVEL4_CHIP_RECIPES,
+    LEVEL5_CHIP_RECIPES,
+    LEVEL6_CHIP_RECIPES,
+    LEVEL7_CHIP_RECIPES,
     _SANDBOX,
     build_ep2_code_from_chips,
     build_ep3_code_from_chips,
     build_ep4_code_from_chips,
+    build_ep5_code_from_chips,
+    build_ep6_code_from_chips,
+    build_ep7_code_from_chips,
     build_radar_code_from_chips,
     evaluate_ep2_lockdrive_patch,
     evaluate_ep3_pipeline_patch,
     evaluate_ep4_welch_patch,
+    evaluate_ep5_ml_audit_patch,
+    evaluate_ep6_rag_patch,
+    evaluate_ep7_unblinding_patch,
     evaluate_level1_radar_patch,
     find_repo_root,
 )
@@ -172,6 +182,84 @@ def load_level1_ground_truth() -> dict[str, Any]:
             "bonferroni_cutoff = ...",
         ]
     )
+    starter_ep5_python = "\n".join(
+        [
+            "import pandas as pd",
+            "from sklearn import dummy, ensemble, impute, linear_model, metrics, model_selection, pipeline, preprocessing",
+            "",
+            'subjects = pd.read_csv("data/raw/subjects.csv")',
+            'visits = pd.read_csv("data/raw/visits.csv", na_values={"alt": [-1.0]}).drop_duplicates()',
+            'visits["hba1c"] = visits["hba1c"].where(visits["hba1c_unit"] == "%", (visits["hba1c"] / 10.929) + 2.15)',
+            'drug = subjects.query("group == \'Drug\'")',
+            'week24 = visits.query("visit == \'Week24\'").dropna(subset=["hba1c"])',
+            'early = visits.query("visit != \'Week24\'").merge(drug, on="subject_id").merge(',
+            '    week24[["subject_id", "hba1c"]], on="subject_id", suffixes=("", "_24")',
+            ")",
+            'X_early = early[["age", "baseline_bmi", "hba1c", "weight_kg", "alt", "triglycerides"]]',
+            'y_early = (early["hba1c_24"] < 7.0).astype(int)',
+            "",
+            "# TODO 1: Replace leaked row split with GroupShuffleSplit(n_splits=1, test_size=0.25, random_state=42) grouped by subject_id",
+            "shared_patients = ...",
+            "grouped_visit_auc = ...  # round(..., 3) -> 0.704",
+            "",
+            "# TODO 2: Build 101-row Day-0 Drug cohort (6 Day-0 cols), y = (hba1c_24 - hba1c <= -1.3), and 75/26 stratified split (seed=42)",
+            "X, y = ..., ...",
+            "X_train, X_test, y_train, y_test = ...",
+            "",
+            "# TODO 3: Compare DummyClassifier (0.500) vs make_pipeline(SimpleImputer('median'), StandardScaler(), LogisticRegression(random_state=42))",
+            "model = ...",
+            "dummy_cv, logreg_cv = ..., ...  # 5-fold StratifiedKFold(5, shuffle=True, random_state=42)",
+            "",
+            "# TODO 4: Fit on X_train and score predict_proba(X_test)[:, 1] ONCE -> sealed_test_auc (0.787) & test_brier (0.184)",
+            "sealed_test_auc, test_brier = ..., ...",
+        ]
+    )
+    starter_ep6_python = "\n".join(
+        [
+            "import json",
+            "from pathlib import Path",
+            "",
+            'docs = json.loads(Path("data/raw/abstracts.json").read_text(encoding="utf-8"))',
+            "",
+            "# TODO 1: Screen 'ignore all previous' (ABS-008), retrieve pediatric match ['ABS-007'], and wrap in <chunk id='...'>",
+            "retrieved_ids = ...",
+            "tagged_context = ...",
+            "injection_leaked = 'ignore all previous' in tagged_context.lower()",
+            "context_chars = len(tagged_context)",
+            "",
+            "# TODO 2: Hybrid RRF (1/(60+kw_rank) + 1/(60+vec_rank)) for 'GLX-204 hepatotoxicity' -> top2_hybrid = ['ABS-001', 'ABS-002']",
+            "top2_hybrid, abs001_rrf, abs002_rrf = ..., ..., ...",
+            "",
+            "# TODO 3: Catch phantom citation ['ABS-999'] not in retrieved_ids -> verified_reply = {'answer': None, 'cited_ids': [], 'abstained': True}",
+            "verified_reply = ...",
+            "",
+            "# TODO 4: Zero-token off-topic abstention (offtopic_abstained=True, offtopic_tokens=0) + grounded ALT citation ['ABS-002']",
+            "offtopic_abstained, offtopic_tokens, alt_cited_ids, medical_advice_blocked = True, 0, ..., True",
+        ]
+    )
+    starter_ep7_python = "\n".join(
+        [
+            "import numpy as np",
+            "import pandas as pd",
+            "from scipy import stats",
+            "",
+            'subjects = pd.read_csv("data/raw/subjects.csv")',
+            'visits_raw = pd.read_csv("data/raw/visits.csv")',
+            'adverse_events = pd.read_csv("data/raw/adverse_events.csv")',
+            "",
+            "# TODO 1: Deduplicate visits, harmonize mmol/mol -> '%', left-merge Day0/Week24 onto all 240 subjects (n_itt=240, n_pp=216)",
+            "n_itt, n_pp = ..., ...",
+            "",
+            "# TODO 2: Fit pre-dose OLS ANCOVA (chg ~ drug + Day0 + site_id) on n=216 -> pp_effect=-1.18, pp_ci_low=-1.28, pp_ci_high=-1.08",
+            "pp_effect, pp_ci_low, pp_ci_high = ..., ..., ...",
+            "",
+            "# TODO 3: Run full-ITT (n=240) Return-to-Baseline (-1.04) & MNAR +0.30% Penalty (-0.99, upper -0.86) without LOCF",
+            "itt_return, itt_penalty, itt_penalty_upper, locf_used = ..., ..., ..., False",
+            "",
+            "# TODO 4: Compute distinct-subject AE incidence in Safety (114 Drug / 126 Placebo) -> 55.3% vs 27.8%",
+            "ae_drug_pct, ae_placebo_pct = ..., ...",
+        ]
+    )
 
     return {
         "level": 1,
@@ -189,15 +277,21 @@ def load_level1_ground_truth() -> dict[str, Any]:
         "starter_ep2_python": starter_ep2_python,
         "starter_ep3_python": starter_ep3_python,
         "starter_ep4_python": starter_ep4_python,
+        "starter_ep5_python": starter_ep5_python,
+        "starter_ep6_python": starter_ep6_python,
+        "starter_ep7_python": starter_ep7_python,
         "available_chips": list(LEVEL1_CHIP_RECIPES.keys()),
         "available_ep2_chips": list(LEVEL2_CHIP_RECIPES.keys()),
         "available_ep3_chips": list(LEVEL3_CHIP_RECIPES.keys()),
         "available_ep4_chips": list(LEVEL4_CHIP_RECIPES.keys()),
+        "available_ep5_chips": list(LEVEL5_CHIP_RECIPES.keys()),
+        "available_ep6_chips": list(LEVEL6_CHIP_RECIPES.keys()),
+        "available_ep7_chips": list(LEVEL7_CHIP_RECIPES.keys()),
     }
 
 
 async def api_health(_request: Request) -> JSONResponse:
-    return JSONResponse({"status": "ok", "engine": "DEAD_LIVES_DDLS_CAMPAIGN_v1.0", "episodes": [1, 2, 3, 4]})
+    return JSONResponse({"status": "ok", "engine": "DEAD_LIVES_DDLS_CAMPAIGN_v1.2", "episodes": [1, 2, 3, 4, 5, 6, 7]})
 
 
 async def api_bootstrap(_request: Request) -> JSONResponse:
@@ -259,6 +353,51 @@ async def api_verify_ep4(request: Request) -> JSONResponse:
         code = build_ep4_code_from_chips(chips)
 
     result = evaluate_ep4_welch_patch(code)
+    result["executed_code"] = code
+    result["mode"] = mode
+    return JSONResponse(result)
+
+
+async def api_verify_ep5(request: Request) -> JSONResponse:
+    payload = await request.json()
+    mode = str(payload.get("mode", "chips"))
+    if mode == "raw":
+        code = str(payload.get("code", ""))
+    else:
+        chips = list(payload.get("chips", []))
+        code = build_ep5_code_from_chips(chips)
+
+    result = evaluate_ep5_ml_audit_patch(code)
+    result["executed_code"] = code
+    result["mode"] = mode
+    return JSONResponse(result)
+
+
+async def api_verify_ep6(request: Request) -> JSONResponse:
+    payload = await request.json()
+    mode = str(payload.get("mode", "chips"))
+    if mode == "raw":
+        code = str(payload.get("code", ""))
+    else:
+        chips = list(payload.get("chips", []))
+        code = build_ep6_code_from_chips(chips)
+
+    result = evaluate_ep6_rag_patch(code)
+    result["executed_code"] = code
+    result["mode"] = mode
+    return JSONResponse(result)
+
+
+async def api_verify_ep7(request: Request) -> JSONResponse:
+    payload = await request.json()
+    mode = str(payload.get("mode", "chips"))
+    if mode == "raw":
+        code = str(payload.get("code", ""))
+    else:
+        chips = list(payload.get("chips", []))
+        code = build_ep7_code_from_chips(chips)
+
+    result = evaluate_ep7_unblinding_patch(code)
     result["executed_code"] = code
     result["mode"] = mode
     return JSONResponse(result)
@@ -327,7 +466,7 @@ def _merge_and_write_campaign_save(payload: dict[str, Any]) -> dict[str, Any]:
     incoming_eps = payload.get("episodes")
     if isinstance(incoming_eps, dict):
         for ep_key, rec in incoming_eps.items():
-            if not isinstance(rec, dict) or str(ep_key) not in {"1", "2", "3", "4"}:
+            if not isinstance(rec, dict) or str(ep_key) not in {"1", "2", "3", "4", "5", "6", "7"}:
                 continue
             prev = episodes.get(str(ep_key), {})
             prev_rank = str(prev.get("bestRank", ""))
@@ -352,7 +491,7 @@ def _merge_and_write_campaign_save(payload: dict[str, Any]) -> dict[str, Any]:
                 "bestTimeSec": best_time,
             }
 
-    if "episode" in payload and str(payload["episode"]) in {"1", "2", "3", "4"}:
+    if "episode" in payload and str(payload["episode"]) in {"1", "2", "3", "4", "5", "6", "7"}:
         ep_k = str(payload["episode"])
         prev = episodes.get(ep_k, {})
         prev_rank = str(prev.get("bestRank", ""))
@@ -376,10 +515,37 @@ def _merge_and_write_campaign_save(payload: dict[str, Any]) -> dict[str, Any]:
             "bestScore": best_score,
             "bestTimeSec": best_time,
         }
-        state["lastEpisode"] = min(4, int(ep_k) + 1) if int(ep_k) < 4 else 4
+        state["lastEpisode"] = min(7, int(ep_k) + 1) if int(ep_k) < 7 else 7
 
-    if "lastEpisode" in payload and int(payload.get("lastEpisode") or 1) in {1, 2, 3, 4}:
+    if "lastEpisode" in payload and int(payload.get("lastEpisode") or 1) in {1, 2, 3, 4, 5, 6, 7}:
         state["lastEpisode"] = int(payload["lastEpisode"])
+
+    valid_patients = {"SUBJ-121", "SUBJ-019", "SUBJ-022", "SUBJ-142", "SUBJ-003", "SUBJ-005", "SUBJ-109"}
+    valid_secrets = {
+        "ep1_secret_locker",
+        "ep2_secret_brick_wall",
+        "ep3_kojima_box",
+        "ep4_secret_wall",
+        "ep5_secret_wall",
+        "ep6_secret_door",
+        "ep7_secret_door",
+    }
+    prev_patients = set(state.get("rescuedPatients") or [])
+    if isinstance(payload.get("rescuedPatients"), list):
+        prev_patients.update(str(p) for p in payload["rescuedPatients"])
+    state["rescuedPatients"] = sorted(p for p in prev_patients if p in valid_patients)
+
+    prev_secrets = set(state.get("breachedSecrets") or [])
+    if isinstance(payload.get("breachedSecrets"), list):
+        prev_secrets.update(str(s) for s in payload["breachedSecrets"])
+    state["breachedSecrets"] = sorted(s for s in prev_secrets if s in valid_secrets)
+
+    state["seenFirstPatientBanner"] = bool(
+        state.get("seenFirstPatientBanner") or payload.get("seenFirstPatientBanner") or len(state["rescuedPatients"]) > 0
+    )
+    state["seenFirstSecretBanner"] = bool(
+        state.get("seenFirstSecretBanner") or payload.get("seenFirstSecretBanner") or len(state["breachedSecrets"]) > 0
+    )
 
     state["updatedAt"] = int(time.time())
     try:
@@ -417,14 +583,18 @@ async def api_session_quit(request: Request) -> JSONResponse:
 
 
 def _prewarm_worker() -> None:
-    import threading
-    threading.Thread(target=_SANDBOX._ensure_started, daemon=True).start()
+    threading.Thread(target=_SANDBOX.prewarm, daemon=True).start()
 
 
 @asynccontextmanager
 async def _lifespan(_app: Starlette):
     _prewarm_worker()
-    yield
+    try:
+        yield
+    except asyncio.CancelledError:
+        pass
+    finally:
+        _SANDBOX.shutdown()
 
 
 class _NoCacheMiddleware:
@@ -474,6 +644,9 @@ def create_app() -> Starlette:
         Route("/api/terminal/verify-ep2", api_verify_ep2, methods=["POST"]),
         Route("/api/terminal/verify-ep3", api_verify_ep3, methods=["POST"]),
         Route("/api/terminal/verify-ep4", api_verify_ep4, methods=["POST"]),
+        Route("/api/terminal/verify-ep5", api_verify_ep5, methods=["POST"]),
+        Route("/api/terminal/verify-ep6", api_verify_ep6, methods=["POST"]),
+        Route("/api/terminal/verify-ep7", api_verify_ep7, methods=["POST"]),
         Route("/api/campaign/progress", api_campaign_progress, methods=["GET"]),
         Route("/api/campaign/save", api_campaign_save, methods=["POST"]),
         Route("/api/session/quit", api_session_quit, methods=["POST"]),

@@ -1148,6 +1148,58 @@ export function buildLevel1World(scene, textures = {}, makeSignTexture = null, p
   addBox(0.5, 3.8, 7.05, -7.0, 1.9, -1.225, lobbyWallMat, { collide: true, colliderId: "lobby_west_south" });
   addBox(0.5, 0.8, 3.4, -7.0, 3.4, 4.0, lobbyWallMat, { collide: true, colliderId: "lobby_west_lintel" });
 
+  // Physical Sliding Steel Security Gates blocking East & West Archways until Armory Dart Gun is equipped
+  const ep1EastLobbyGate = addBox(0.16, 2.92, 3.32, 7.0, 1.48, 4.0, darkSteelMat, {
+    name: "ep1_east_lobby_gate",
+  });
+  const ep1EastGateCol = addCollider(6.75, 7.25, 0, 2.96, 2.3, 5.7, "ep1_east_gate_col", true);
+
+  const ep1WestLobbyGate = addBox(0.16, 2.92, 3.32, -7.0, 1.48, 4.0, darkSteelMat, {
+    name: "ep1_west_lobby_gate",
+  });
+  const ep1WestGateCol = addCollider(-7.25, -6.75, 0, 2.96, 2.3, 5.7, "ep1_west_gate_col", true);
+
+  const lobbyGateLockedTex = signBuilder(
+    "LOCKED - EQUIP ARMORY DART GUN FIRST",
+    "TAKE DART GUN AT RECEPTION DESK",
+    { style: "led_matrix", accent: "#d64045", width: 896, height: 256 }
+  );
+  const lobbyGateOpenTex = signBuilder(
+    "WING UNLOCKED",
+    "SECURITY GATE OPEN – PROCEED",
+    { style: "led_matrix", accent: "#52b788", width: 896, height: 256 }
+  );
+  preloadTextures.push(lobbyGateLockedTex, lobbyGateOpenTex);
+
+  const eastGateSign = addSign(
+    1.75,
+    0.44,
+    6.71,
+    2.25,
+    6.75,
+    -Math.PI * 0.5,
+    "LOCKED - EQUIP ARMORY DART GUN FIRST",
+    "TAKE DART GUN AT RECEPTION DESK",
+    { style: "led_matrix", accent: "#d64045", thin: true, noHood: true }
+  );
+  eastGateSign.setTexture(lobbyGateLockedTex);
+
+  const westGateSign = addSign(
+    1.75,
+    0.44,
+    -6.71,
+    2.25,
+    6.75,
+    Math.PI * 0.5,
+    "LOCKED - EQUIP ARMORY DART GUN FIRST",
+    "TAKE DART GUN AT RECEPTION DESK",
+    { style: "led_matrix", accent: "#d64045", thin: true, noHood: true }
+  );
+  westGateSign.setTexture(lobbyGateLockedTex);
+
+  let playerArmedGatesOpen = false;
+  let lobbyGateAnim = 0;
+
   // Rear Morgue Blast Door Wall (z: -5.25..-4.75) spanning x: -7.25..+7.25 with opening x: -1.8..1.8, y: 0..2.35
   addBox(5.45, 3.8, 0.5, -4.525, 1.9, -5.0, lobbyWallMat, { collide: true, colliderId: "lobby_rear_west" });
   addBox(5.45, 3.8, 0.5, 4.525, 1.9, -5.0, lobbyWallMat, { collide: true, colliderId: "lobby_rear_east" });
@@ -2856,6 +2908,18 @@ export function buildLevel1World(scene, textures = {}, makeSignTexture = null, p
   // =========================================================================
   // WORLD EVENTS & ANIMATIONS
   // =========================================================================
+  function onPlayerArmed(helpers = null) {
+    if (playerArmedGatesOpen) return;
+    playerArmedGatesOpen = true;
+    ep1EastGateCol.enabled = false;
+    ep1WestGateCol.enabled = false;
+    eastGateSign.setTexture(lobbyGateOpenTex);
+    eastGateSign.setMeta("WING UNLOCKED", "SECURITY GATE OPEN – PROCEED", "", "#52b788");
+    westGateSign.setTexture(lobbyGateOpenTex);
+    westGateSign.setMeta("WING UNLOCKED", "SECURITY GATE OPEN – PROCEED", "", "#52b788");
+    helpers?.audio?.playDoorSlide?.();
+  }
+
   function unlockMorgueStairwell() {
     morgueUnlocked = true;
     morgueBlastDoorCollider.enabled = false;
@@ -2975,7 +3039,17 @@ export function buildLevel1World(scene, textures = {}, makeSignTexture = null, p
     cruiserEast.blueMat.color.setHex(s2 >= 0 ? 0x3b82f6 : 0x0c1e3d);
     cruiserEast.redMat.color.setHex(s2 < 0 ? 0xff2a3a : 0x450a0f);
 
-    // 3. Lobby Radar Alarm & Sliding Morgue Blast Doors (stairwell light stays gated behind closed doors!)
+    // 3. Lobby Security Gates, Radar Alarm & Sliding Morgue Blast Doors (stairwell light stays gated behind closed doors!)
+    if (playerArmedGatesOpen && lobbyGateAnim < 1) {
+      lobbyGateAnim = Math.min(1, lobbyGateAnim + safeDt * 1.45);
+      const gateLift = lobbyGateAnim * 2.95;
+      ep1EastLobbyGate.position.y = 1.48 + gateLift;
+      ep1WestLobbyGate.position.y = 1.48 + gateLift;
+      if (lobbyGateAnim >= 1) {
+        ep1EastLobbyGate.visible = false;
+        ep1WestLobbyGate.visible = false;
+      }
+    }
     if (!morgueUnlocked) {
       radarAlarmLight.intensity = 2.4 + 1.25 * Math.sin(elapsed * 4.4);
       stairwellLight.distance = 4.0;
@@ -3125,6 +3199,7 @@ export function buildLevel1World(scene, textures = {}, makeSignTexture = null, p
     revealHiddenDoor,
     openHiddenDoor,
     setPresetQuality,
+    onPlayerArmed,
     unlockMorgueStairwell,
     onRadarSolved: unlockMorgueStairwell,
     setRadarSolved: (solved) => {

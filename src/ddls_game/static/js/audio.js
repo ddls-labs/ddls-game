@@ -746,21 +746,136 @@ export class RetroAudioEngine {
       }
 
       if (isCrit) {
-        // Bio-serum critical weak-point resonance ping
-        const crit = ctx.createOscillator();
-        crit.type = "square";
-        crit.frequency.setValueAtTime(1180, now);
-        crit.frequency.setValueAtTime(1760, now + 0.045);
+        // Valve-style crisp metallic headshot "dink" resonance ping
+        const dink = ctx.createOscillator();
+        dink.type = "triangle";
+        dink.frequency.setValueAtTime(1760, now);
+        dink.frequency.exponentialRampToValueAtTime(2640, now + 0.042);
 
-        const cg = ctx.createGain();
-        cg.gain.setValueAtTime(0.16, now);
-        cg.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        const dg = ctx.createGain();
+        dg.gain.setValueAtTime(0.0001, now);
+        dg.gain.linearRampToValueAtTime(0.24, now + 0.003);
+        dg.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
 
-        crit.connect(cg);
-        cg.connect(this.sfxBus);
-        crit.start(now);
-        crit.stop(now + 0.19);
+        dink.connect(dg);
+        dg.connect(this.sfxBus);
+        dink.start(now);
+        dink.stop(now + 0.15);
+
+        const overtone = ctx.createOscillator();
+        overtone.type = "sine";
+        overtone.frequency.setValueAtTime(3520, now);
+        const og = ctx.createGain();
+        og.gain.setValueAtTime(0.11, now);
+        og.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        overtone.connect(og);
+        og.connect(this.sfxBus);
+        overtone.start(now);
+        overtone.stop(now + 0.1);
       }
+    } catch (_) {}
+  }
+
+  playKnockoutWhack() {
+    const ctx = this._ready();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      // Heavy blunt pistol-butt impact thud
+      const thud = ctx.createOscillator();
+      thud.type = "sine";
+      thud.frequency.setValueAtTime(145, now);
+      thud.frequency.exponentialRampToValueAtTime(32, now + 0.24);
+      const tg = ctx.createGain();
+      tg.gain.setValueAtTime(0.001, now);
+      tg.gain.linearRampToValueAtTime(0.65, now + 0.006);
+      tg.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      thud.connect(tg);
+      tg.connect(this.sfxBus);
+      thud.start(now);
+      thud.stop(now + 0.3);
+
+      if (this.brownBuffer) {
+        const crack = ctx.createBufferSource();
+        crack.buffer = this.brownBuffer;
+        const bp = ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.setValueAtTime(420, now);
+        const cg = ctx.createGain();
+        cg.gain.setValueAtTime(0.45, now);
+        cg.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        crack.connect(bp);
+        bp.connect(cg);
+        cg.connect(this.sfxBus);
+        crack.start(now);
+        crack.stop(now + 0.18);
+      }
+
+      // Faint cinematic ear-ringing sine tail fading into blackout
+      const ring = ctx.createOscillator();
+      ring.type = "sine";
+      ring.frequency.setValueAtTime(2950, now + 0.08);
+      const rg = ctx.createGain();
+      rg.gain.setValueAtTime(0.0001, now + 0.08);
+      rg.gain.linearRampToValueAtTime(0.055, now + 0.22);
+      rg.gain.exponentialRampToValueAtTime(0.0008, now + 1.55);
+      ring.connect(rg);
+      rg.connect(this.sfxBus);
+      ring.start(now + 0.08);
+      ring.stop(now + 1.6);
+    } catch (_) {}
+  }
+
+  playStudioRevealFanfare() {
+    const ctx = this._ready();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      // Warm ascending major-9th studio reveal chord
+      const freqs = [261.63, 329.63, 392.0, 493.88, 587.33];
+      freqs.forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(f, now + idx * 0.075);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, now + idx * 0.075);
+        g.gain.linearRampToValueAtTime(0.11, now + idx * 0.075 + 0.05);
+        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.075 + 1.35);
+        osc.connect(g);
+        g.connect(this.sfxBus);
+        osc.start(now + idx * 0.075);
+        osc.stop(now + idx * 0.075 + 1.4);
+      });
+    } catch (_) {}
+  }
+
+  playMilestoneFanfare(kind = "secret") {
+    const ctx = this._ready();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const notes =
+        kind === "patient"
+          ? [392.0, 493.88, 587.33, 783.99]
+          : [440.0, 554.37, 659.25, 880.0];
+      notes.forEach((f, idx) => {
+        const t = now + idx * 0.085;
+        const osc = ctx.createOscillator();
+        osc.type = idx === notes.length - 1 ? "triangle" : "sawtooth";
+        osc.frequency.setValueAtTime(f, t);
+        const lp = ctx.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.setValueAtTime(2400, t);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(idx === notes.length - 1 ? 0.14 : 0.085, t + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + (idx === notes.length - 1 ? 1.15 : 0.45));
+        osc.connect(lp);
+        lp.connect(g);
+        g.connect(this.sfxBus);
+        osc.start(t);
+        osc.stop(t + 1.2);
+      });
     } catch (_) {}
   }
 

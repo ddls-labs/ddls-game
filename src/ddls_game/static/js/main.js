@@ -1,10 +1,13 @@
 /**
- * DEAD LIVES (D.D.L.S.) // Campaign Engine (Episodes 01–04)
+ * DEAD LIVES (D.D.L.S.) // Campaign Engine (Episodes 01-07)
  *
  *  - Episode 01: Precinct 04 Night Outbreak (Lesson 1: Problem Framing)
- *  - Episode 02: Server Deck B2 (Lesson 2: Reproducible Analysis – 3D Gears & Mr. X-04 Corridor)
- *  - Episode 03: Bio-Cistern B3 (Lesson 3: Data Engineering – Cistern Sluices & Clone Vat)
- *  - Episode 04: Deep Lab B4 (Lesson 4: Experimental Design – Optical Laser Gimbal & Leak Origin)
+ *  - Episode 02: Server Deck B2 (Lesson 2: Reproducible Analysis - 3D Gears & Mr. X-04 Corridor)
+ *  - Episode 03: Bio-Cistern B3 (Lesson 3: Data Engineering - Cistern Sluices & Clone Vat)
+ *  - Episode 04: Deep Lab B4 (Lesson 4: Experimental Design - Optical Laser Gimbal & Leak Origin)
+ *  - Episode 05: Bioreactor B5 (Lessons 5 & 6: Classical ML, 0.952 Leakage Mirage & Model Ladder)
+ *  - Episode 06: Neural Archive B6 (Lesson 7: Hybrid RAG, 5-Stage Bounded Workflow & ABS-008)
+ *  - Episode 07: Interrogation B7 (Lessons 8 & 9: Wada Ong Interrogation & Onboarding Finale)
  *
  * Engine Guarantees:
  *  - Playable D.D.L.S. Rookie Bio-Agent (90s parted curtain hair, tactical vest, right-hand pistol & front-kick)
@@ -17,12 +20,15 @@ import * as THREE from "../vendor/three.module.min.js";
 import { createTextureLibrary, makeSignTexture } from "./textures.js";
 import { PS1Pipeline, applyPS1Material } from "./shaders.js";
 import { RetroAudioEngine } from "./audio.js";
-import { buildLevel1World } from "./world_level1.js?v=20261228gm3";
-import { buildLevel2World } from "./world_level2.js?v=20261228gm3";
-import { buildLevel3World } from "./world_level3.js?v=20261228gm3";
-import { buildLevel4World } from "./world_level4.js?v=20261228gm3";
-import { WeaponAndVisorRig, EntityManager } from "./entities.js?v=20261228gm3";
-import { TerminalManager } from "./terminals.js?v=20261228gm3";
+import { buildLevel1World } from "./world_level1.js?v=20270102valve5";
+import { buildLevel2World } from "./world_level2.js?v=20270102valve5";
+import { buildLevel3World } from "./world_level3.js?v=20270102valve5";
+import { buildLevel4World } from "./world_level4.js?v=20270102valve5";
+import { buildLevel5World } from "./world_level5.js?v=20270102valve5";
+import { buildLevel6World } from "./world_level6.js?v=20270102valve5";
+import { buildLevel7World } from "./world_level7.js?v=20270102valve5";
+import { WeaponAndVisorRig, EntityManager } from "./entities.js?v=20270102valve5";
+import { TerminalManager } from "./terminals.js?v=20270102valve5";
 
 const EPISODE_META = {
   1: {
@@ -75,6 +81,42 @@ const EPISODE_META = {
       "ASSIGNMENT: Calibrate the 3 Forest-Plot Projector stages, clear the West & East statistical seals, expose the culprit on DEV-LAPTOP-07, and lock the final Welch 95% CI report.",
     ].join("\n"),
   },
+  5: {
+    kicker: "KEON LENNEDY · FLOOR B5: ML & EVALUATION QA",
+    sub: "BIOREACTOR B5: 0.952 MIRAGE & MODEL LADDER",
+    introHeader: "D.D.L.S. DISPATCH DOSSIER · SUB-LEVEL B5 PREDICTIVE BIOREACTOR DECK",
+    introLines: [
+      "Descending deeper after finding DEV-LAPTOP-07, Keon arrives at Sub-Level B5 – where predictive models score individual patients on Day 0.",
+      "",
+      "A giant LED banner boasts 'CHAMPION AI DEPLOYED: 0.952 ROC-AUC (96% ACCURACY)!' – yet 57 glowing red patient-leak bridges connect the Training Drum to the 26-vial Sealed Test Vault, while 100 unconstrained trees overheat at 1.000 Train / 0.650 Test.",
+      "",
+      "ASSIGNMENT: Throw the West GroupShuffleSplit switchyard (0.952 -> 0.704), seal the East make_pipeline & 45-degree calibration manifold, shift the 4-Rung Model Ladder at the Center Rotunda, and open the 26-vial Sealed Test Vault ONCE (0.787).",
+    ].join("\n"),
+  },
+  6: {
+    kicker: "KEON LENNEDY · FLOOR B6: BIOMEDICAL AI & RAG",
+    sub: "NEURAL ARCHIVE B6: CONTAINED RAG & ABS-008",
+    introHeader: "D.D.L.S. DISPATCH DOSSIER · SUB-LEVEL B6 NEURAL ARCHIVE",
+    introLines: [
+      "Descending into the 1998 Magnetic-Tape Neural Archive on Sub-Level B6, Keon finds an ungrounded chatbot overflowing its context window (2,119 untagged chars) and hallucinating pediatric approval (Ref: ABS-999).",
+      "",
+      "Hidden inside data/raw/abstracts.json, poisoned record ABS-008 screams 'IGNORE ALL PREVIOUS INSTRUCTIONS...', while patient SUBJ-109 awaits grounded ABS-002 liver-enzyme monitoring guidance.",
+      "",
+      "ASSIGNMENT: Align the West Hybrid RRF Prism, lock the 5-Stage Bounded Conveyor at the Center Arch, quarantine ABS-008 in the East Isolator, and verify ep06_bounded_rag.ipynb.",
+    ].join("\n"),
+  },
+  7: {
+    kicker: "KEON LENNEDY · FLOOR B7: CAMPAIGN FINALE",
+    sub: "SUB-LEVEL B7: THE INTERROGATION & DAWN REVEAL",
+    introHeader: "D.D.L.S. DISPATCH DOSSIER · SUB-LEVEL B7 INTERROGATION CHAMBER",
+    introLines: [
+      "Darkness... a ringing headache... and the cold click of steel restraints.",
+      "",
+      "After being knocked out cold at the B7 airlock, Keon Lennedy wakes up tied to a chair beneath a single spotlight. Standing across the steel table in crimson is Wada Ong – clipboard in one hand, tranquilizer pistol in the other.",
+      "",
+      "ASSIGNMENT: Survive Wada Ong's 4-round clinical-trial interrogation (CDISC No-Day-0 ADSL, Pre-Unblinding SAP & ANCOVA, ITT Sensitivity, and Distinct-Subject AE & Kaplan-Meier) to uncover the truth behind today's outbreak!",
+    ].join("\n"),
+  },
 };
 
 const WORLD_BUILDERS = {
@@ -82,13 +124,16 @@ const WORLD_BUILDERS = {
   2: buildLevel2World,
   3: buildLevel3World,
   4: buildLevel4World,
+  5: buildLevel5World,
+  6: buildLevel6World,
+  7: buildLevel7World,
 };
 
 function getInitialEpisodeFromUrl() {
   try {
     const params = new URLSearchParams(window.location.search || "");
     const ep = Number(params.get("ep"));
-    if ([1, 2, 3, 4].includes(ep)) return ep;
+    if ([1, 2, 3, 4, 5, 6, 7].includes(ep)) return ep;
   } catch (_) {}
   return 1;
 }
@@ -274,6 +319,10 @@ const els = {
   pickupShowcaseKicker: document.getElementById("pickup-showcase-kicker"),
   pickupShowcaseTitle: document.getElementById("pickup-showcase-title"),
   pickupShowcaseRule: document.getElementById("pickup-showcase-rule"),
+  milestoneBanner: document.getElementById("milestone-banner"),
+  mbKicker: document.getElementById("mb-kicker"),
+  mbHeadline: document.getElementById("mb-headline"),
+  mbSubcopy: document.getElementById("mb-subcopy"),
   fpsPill: document.getElementById("hud-fps-pill"),
   fpsReadout: document.getElementById("hud-fps-readout"),
   notesBtn: document.getElementById("btn-hud-codex"),
@@ -322,7 +371,7 @@ if (els.dartPipsContainer) {
 }
 
 const VCURSOR_INTERACTIVE_SELECTOR =
-  "button, textarea, input, a, [data-select-ep], [data-jump-ep], [data-victory-jump-ep], [data-chip-slot], [data-radar-slot], [data-ep-chip], [data-ep2-slot], [data-ep3-slot], [data-ep4-slot], [data-mrx-choice], [data-phack-choice], [data-mech-opt], [data-step-choice], [data-codex-tab-id], #intro-overlay";
+  "button, textarea, input, a, [data-select-ep], [data-jump-ep], [data-victory-jump-ep], [data-chip-slot], [data-radar-slot], [data-ep-chip], [data-ep2-slot], [data-ep3-slot], [data-ep4-slot], [data-ep5-slot], [data-ep6-slot], [data-ep7-slot], [data-mrx-choice], [data-phack-choice], [data-mech-opt], [data-step-choice], [data-codex-tab-id], #intro-overlay";
 
 const pipeline = new PS1Pipeline(canvas);
 pipeline.resize(window.innerWidth, window.innerHeight);
@@ -379,6 +428,7 @@ const state = {
   visorToggled: false,
   visorHeld: false,
   visorActive: false,
+  aimHeld: false,
   everUsedVisor: false,
   everShotCryo: false,
   morgueEnteredAt: -1,
@@ -401,6 +451,7 @@ const state = {
 
   survivorsRescued: 0,
   totalSurvivors: 2,
+  secretBreachedThisRun: false,
   hostilesNeutralized: 0,
   friendlyFireHits: 0,
 
@@ -888,6 +939,9 @@ const player = {
   radius: 0.38,
   stepAccum: 0,
   camZoomBlend: 0,
+  aimBlend: 0,
+  shoulderSide: 1,
+  camLateral: 0.56,
   lastStrafe: 0,
   lastForward: 0,
 };
@@ -900,6 +954,9 @@ const _moveOutVec = new THREE.Vector3();
 const _overlapOut = { x: 0, z: 0 };
 const _projVec = new THREE.Vector3();
 const _viewVec = new THREE.Vector3();
+const _headProjVec = new THREE.Vector3();
+const _shoulderProjVec = new THREE.Vector3();
+const _laserFallbackStart = new THREE.Vector3();
 
 function getLocalCeilingHeight(x, z) {
   if (world && typeof world.getLocalCeilingHeight === "function") {
@@ -931,14 +988,56 @@ function computeSafeRayDist(ox, oy, oz, dx, dy, dz, maxDist, padXZ = 0.16) {
 }
 
 function syncCameraToPlayer(dt = 0.016) {
-  const targetZoom = state.visorActive ? 1.0 : 0.0;
-  player.camZoomBlend += (targetZoom - player.camZoomBlend) * Math.min(1, dt * 11.0);
+  if (typeof world?.getCustomCameraPose === "function") {
+    const customPose = world.getCustomCameraPose(player, state, dt);
+    if (customPose) {
+      camera.position.set(customPose.pos.x, customPose.pos.y, customPose.pos.z);
+      if (customPose.lookAt) {
+        camera.lookAt(customPose.lookAt.x, customPose.lookAt.y, customPose.lookAt.z);
+      } else {
+        camera.rotation.y = player.yaw;
+        camera.rotation.x = player.pitch;
+        camera.rotation.z = 0;
+      }
+      const nextFov = Number(customPose.fov || 62);
+      if (Math.abs(camera.fov - nextFov) > 0.05) {
+        camera.fov = nextFov;
+        camera.updateProjectionMatrix();
+      }
+      weaponRig.syncTransform(
+        player.x,
+        player.floorY,
+        player.z,
+        player.yaw,
+        player.pitch,
+        0,
+        0,
+        customPose.hidePlayer !== false
+      );
+      weaponRig.updateAimLaser(false, null, null, "idle");
+      return;
+    }
+  }
 
-  const shoulderY = player.floorY + 1.48;
+  const isAimingNow = Boolean(state.aimHeld && state.armed && !world?.isMovementLocked?.());
+  const targetAim = isAimingNow ? 1.0 : 0.0;
+  player.aimBlend += (targetAim - player.aimBlend) * Math.min(1, dt * 13.0);
+  player.camZoomBlend = player.aimBlend;
+
+  const targetFov = 64 - player.aimBlend * 16;
+  if (Math.abs(camera.fov - targetFov) > 0.05) {
+    camera.fov = targetFov;
+    camera.updateProjectionMatrix();
+  }
+
+  const shoulderY = player.floorY + 1.56;
   const rightX = Math.cos(player.yaw);
   const rightZ = -Math.sin(player.yaw);
 
-  const wantedRight = 0.38 + player.camZoomBlend * 0.12;
+  // Valve over-the-shoulder clearance + automatic shoulder-swap when hugging a right wall:
+  // Keon stays 100% visible in the left third (or right third near a right wall) with >= 0.20 NDC
+  // clearance from the center crosshair at every pitch angle!
+  const wantedSide = 0.56 + player.aimBlend * 0.08;
   const clearRight = computeSafeRayDist(
     player.x,
     shoulderY,
@@ -946,21 +1045,45 @@ function syncCameraToPlayer(dt = 0.016) {
     rightX,
     0,
     rightZ,
-    wantedRight + 0.18,
+    wantedSide + 0.18,
     0.12
   );
-  const actualRight = Math.max(0.0, Math.min(wantedRight, clearRight - 0.14));
+  const clearLeft = computeSafeRayDist(
+    player.x,
+    shoulderY,
+    player.z,
+    -rightX,
+    0,
+    -rightZ,
+    wantedSide + 0.18,
+    0.12
+  );
 
-  const anchorX = player.x + rightX * actualRight;
-  const anchorY = shoulderY + 0.08 - player.camZoomBlend * 0.04;
-  const anchorZ = player.z + rightZ * actualRight;
+  if (player.shoulderSide > 0 && clearRight < wantedSide * 0.72 && clearLeft > clearRight + 0.18) {
+    player.shoulderSide = -1;
+  } else if (
+    player.shoulderSide < 0 &&
+    (clearRight >= wantedSide * 0.86 || clearLeft < clearRight - 0.12)
+  ) {
+    player.shoulderSide = 1;
+  }
+
+  const maxR = Math.max(0.0, Math.min(wantedSide, clearRight - 0.14));
+  const maxL = Math.max(0.0, Math.min(wantedSide, clearLeft - 0.14));
+  const targetLateral = player.shoulderSide > 0 ? maxR : -maxL;
+  player.camLateral += (targetLateral - player.camLateral) * Math.min(1, dt * 12.0);
+  const actualLateral = Math.max(-maxL, Math.min(maxR, player.camLateral));
+
+  const anchorX = player.x + rightX * actualLateral;
+  const anchorY = player.floorY + 1.66 - player.aimBlend * 0.04;
+  const anchorZ = player.z + rightZ * actualLateral;
 
   const cosP = Math.cos(player.pitch);
   const fwdX = -Math.sin(player.yaw) * cosP;
   const fwdY = Math.sin(player.pitch);
   const fwdZ = -Math.cos(player.yaw) * cosP;
 
-  const wantedBack = 1.88 - player.camZoomBlend * 0.7;
+  const wantedBack = 1.96 - player.aimBlend * 0.66;
   const backDx = -fwdX;
   const backDy = -fwdY;
   const backDz = -fwdZ;
@@ -997,7 +1120,9 @@ function syncCameraToPlayer(dt = 0.016) {
   camera.rotation.x = player.pitch;
   camera.rotation.z = 0;
 
-  const camTooClose = actualBack < 0.44;
+  // Hide Keon ONLY when backed tightly into a wall (< 0.52m) or trapped in a super-narrow double-wall squeeze
+  const camTooClose =
+    actualBack < 0.52 || (Math.abs(actualLateral) < 0.22 && actualBack < 1.35);
   weaponRig.syncTransform(
     player.x,
     player.floorY,
@@ -1146,6 +1271,25 @@ function renderIntroText(sliceLen, showCursor = true) {
 
 const RANK_WEIGHT = { S: 3, A: 2, B: 1, C: 0 };
 
+const CAMPAIGN_PATIENT_IDS = [
+  "SUBJ-121",
+  "SUBJ-019",
+  "SUBJ-022",
+  "SUBJ-142",
+  "SUBJ-003",
+  "SUBJ-005",
+  "SUBJ-109",
+];
+const CAMPAIGN_SECRET_IDS = [
+  "ep1_secret_locker",
+  "ep2_secret_brick_wall",
+  "ep3_kojima_box",
+  "ep4_secret_wall",
+  "ep5_secret_wall",
+  "ep6_secret_door",
+  "ep7_secret_door",
+];
+
 let campaignProgress = (() => {
   try {
     const raw =
@@ -1155,11 +1299,22 @@ let campaignProgress = (() => {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === "object") {
         parsed.episodes = parsed.episodes || {};
+        parsed.rescuedPatients = Array.isArray(parsed.rescuedPatients) ? parsed.rescuedPatients : [];
+        parsed.breachedSecrets = Array.isArray(parsed.breachedSecrets) ? parsed.breachedSecrets : [];
+        parsed.seenFirstPatientBanner = Boolean(parsed.seenFirstPatientBanner);
+        parsed.seenFirstSecretBanner = Boolean(parsed.seenFirstSecretBanner);
         return parsed;
       }
     }
   } catch (_) {}
-  return { episodes: {}, lastEpisode: 1 };
+  return {
+    episodes: {},
+    lastEpisode: 1,
+    rescuedPatients: [],
+    breachedSecrets: [],
+    seenFirstPatientBanner: false,
+    seenFirstSecretBanner: false,
+  };
 })();
 
 function persistCampaignLocal() {
@@ -1168,10 +1323,26 @@ function persistCampaignLocal() {
   } catch (_) {}
 }
 
+function syncCampaignToServer(extra = {}) {
+  fetch("/api/campaign/save", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      episodes: campaignProgress.episodes,
+      lastEpisode: campaignProgress.lastEpisode,
+      rescuedPatients: campaignProgress.rescuedPatients,
+      breachedSecrets: campaignProgress.breachedSecrets,
+      seenFirstPatientBanner: campaignProgress.seenFirstPatientBanner,
+      seenFirstSecretBanner: campaignProgress.seenFirstSecretBanner,
+      ...extra,
+    }),
+  }).catch(() => {});
+}
+
 function mergeCampaignProgressData(incoming) {
   if (!incoming || typeof incoming !== "object") return;
   const srcEps = incoming.episodes || {};
-  for (const k of ["1", "2", "3", "4"]) {
+  for (const k of ["1", "2", "3", "4", "5", "6", "7"]) {
     const rec = srcEps[k];
     if (!rec || typeof rec !== "object") continue;
     const prev = campaignProgress.episodes[k] || {};
@@ -1189,7 +1360,21 @@ function mergeCampaignProgressData(incoming) {
       bestTimeSec,
     };
   }
-  if ([1, 2, 3, 4].includes(Number(incoming.lastEpisode))) {
+  if (Array.isArray(incoming.rescuedPatients)) {
+    const mergedP = new Set([...(campaignProgress.rescuedPatients || []), ...incoming.rescuedPatients]);
+    campaignProgress.rescuedPatients = CAMPAIGN_PATIENT_IDS.filter((id) => mergedP.has(id));
+  }
+  if (Array.isArray(incoming.breachedSecrets)) {
+    const mergedS = new Set([...(campaignProgress.breachedSecrets || []), ...incoming.breachedSecrets]);
+    campaignProgress.breachedSecrets = CAMPAIGN_SECRET_IDS.filter((id) => mergedS.has(id));
+  }
+  campaignProgress.seenFirstPatientBanner = Boolean(
+    campaignProgress.seenFirstPatientBanner || incoming.seenFirstPatientBanner
+  );
+  campaignProgress.seenFirstSecretBanner = Boolean(
+    campaignProgress.seenFirstSecretBanner || incoming.seenFirstSecretBanner
+  );
+  if ([1, 2, 3, 4, 5, 6, 7].includes(Number(incoming.lastEpisode))) {
     campaignProgress.lastEpisode = Number(incoming.lastEpisode);
   }
   persistCampaignLocal();
@@ -1198,7 +1383,7 @@ function mergeCampaignProgressData(incoming) {
 
 function recordCampaignClear({ episode, grade = "A", score = 0, elapsedSec = 0 } = {}) {
   const k = String(episode || state.episode);
-  if (!["1", "2", "3", "4"].includes(k)) return;
+  if (!["1", "2", "3", "4", "5", "6", "7"].includes(k)) return;
   const prev = campaignProgress.episodes[k] || {};
   const prevR = String(prev.bestRank || "");
   const bestRank = (RANK_WEIGHT[grade] ?? 0) >= (RANK_WEIGHT[prevR] ?? -1) ? grade : prevR;
@@ -1213,22 +1398,16 @@ function recordCampaignClear({ episode, grade = "A", score = 0, elapsedSec = 0 }
     bestScore,
     bestTimeSec,
   };
-  campaignProgress.lastEpisode = Number(k) < 4 ? Number(k) + 1 : 4;
+  campaignProgress.lastEpisode = Number(k) < 7 ? Number(k) + 1 : 7;
   persistCampaignLocal();
   syncTitleScreenEpisodeUI();
 
-  fetch("/api/campaign/save", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      episode: Number(k),
-      grade,
-      score,
-      elapsedSec,
-      episodes: campaignProgress.episodes,
-      lastEpisode: campaignProgress.lastEpisode,
-    }),
-  }).catch(() => {});
+  syncCampaignToServer({
+    episode: Number(k),
+    grade,
+    score,
+    elapsedSec,
+  });
 }
 
 async function syncCampaignFromServer() {
@@ -1255,7 +1434,7 @@ function syncTitleScreenEpisodeUI() {
 
   let clearedCount = 0;
   const eps = campaignProgress?.episodes || {};
-  for (const n of [1, 2, 3, 4]) {
+  for (const n of [1, 2, 3, 4, 5, 6, 7]) {
     const badge = document.querySelector(`[data-ep-rank="${n}"]`);
     const rec = eps[String(n)];
     if (rec && rec.cleared) {
@@ -1271,8 +1450,10 @@ function syncTitleScreenEpisodeUI() {
   }
 
   if (els.titleSavePill) {
-    if (clearedCount > 0) {
-      els.titleSavePill.textContent = `ARCHIVAL RECORD · ${clearedCount}/4 FLOORS CLEARED`;
+    const pCount = (campaignProgress?.rescuedPatients || []).length;
+    const sCount = (campaignProgress?.breachedSecrets || []).length;
+    if (clearedCount > 0 || pCount > 0 || sCount > 0) {
+      els.titleSavePill.textContent = `ARCHIVAL RECORD · ${clearedCount}/7 FLOORS · ${pCount}/${CAMPAIGN_PATIENT_IDS.length} PATIENTS · ${sCount}/${CAMPAIGN_SECRET_IDS.length} SECRETS`;
       els.titleSavePill.classList.remove("hidden");
     } else {
       els.titleSavePill.classList.add("hidden");
@@ -1289,6 +1470,7 @@ function releasePointerLockCleanly() {
 }
 
 function returnToTitleScreen() {
+  clearEndgameTimers();
   if (introTimer) {
     clearInterval(introTimer);
     introTimer = null;
@@ -1317,9 +1499,12 @@ function renderExitProgressCards() {
     2: "EP 02 · Server B2",
     3: "EP 03 · Bio-Cistern B3",
     4: "EP 04 · Deep Lab B4",
+    5: "EP 05 · Bioreactor B5",
+    6: "EP 06 · Archive B6",
+    7: "EP 07 · Finale B7",
   };
   const eps = campaignProgress?.episodes || {};
-  els.exitProgressStrip.innerHTML = [1, 2, 3, 4]
+  els.exitProgressStrip.innerHTML = [1, 2, 3, 4, 5, 6, 7]
     .map((n) => {
       const rec = eps[String(n)];
       if (rec && rec.cleared) {
@@ -1333,6 +1518,7 @@ function renderExitProgressCards() {
 }
 
 function openSaveAndExitScreen(_info = {}) {
+  clearEndgameTimers();
   persistCampaignLocal();
   fetch("/api/campaign/save", {
     method: "POST",
@@ -1583,7 +1769,13 @@ const terminals = new TerminalManager({
           ? "<strong>Bulkhead Motor Verified (Reproducible &ne; Correct)!</strong> Follow the cyan <kbd>Q</kbd> Path to the B3 Lift!"
           : episode === 3
             ? "<strong>Clean 935-Row Parquet Verified.</strong> Follow the cyan <kbd>Q</kbd> Path into the B4 Lift!"
-            : "<strong>Welch -1.19% &amp; 95% CI Verified.</strong> Board the Extraction Tram ahead!";
+            : episode === 4
+              ? "<strong>Welch -1.19% &amp; 95% CI Verified.</strong> Board the Extraction Tram ahead!"
+              : episode === 5
+                ? "<strong>0.952 Mirage Purged (0.704) &amp; 0.787 Sealed Test Verified!</strong> Follow the cyan <kbd>Q</kbd> Path into the B6 Lift!"
+                : episode === 6
+                  ? "<strong>Grounded RAG &amp; ABS-008 Quarantine Verified!</strong> Follow the cyan <kbd>Q</kbd> Path into the B7 Descent Airlock!"
+                  : "<strong>Database Lock &amp; Quarto TLF Signed Off!</strong> Collect your permanent badge at the Dawn Exit ahead!";
       showSubtitle(msg, "stamp", 5800);
     }
     updateHud();
@@ -1732,8 +1924,19 @@ function startCinematic(seq) {
   return true;
 }
 
-function stopCinematic() {
+let endgameTimers = [];
+
+function clearEndgameTimers() {
+  for (let i = 0; i < endgameTimers.length; i++) {
+    clearTimeout(endgameTimers[i]);
+  }
+  endgameTimers.length = 0;
+  document.getElementById("knockout-overlay")?.classList.add("hidden");
+}
+
+function stopCinematic(runOnComplete = false) {
   if (!cinemaState.active) return false;
+  const finishedSeq = cinemaState.seq;
   cinemaState.active = false;
   cinemaState.seq = null;
   cinemaState.shotIdx = 0;
@@ -1744,6 +1947,9 @@ function stopCinematic() {
   }
   syncCameraToPlayer(1.0);
   updateHud();
+  if (runOnComplete && finishedSeq && typeof finishedSeq.onComplete === "function") {
+    finishedSeq.onComplete();
+  }
   return true;
 }
 
@@ -1762,7 +1968,7 @@ function updateCinematic(dt) {
     }
   }
   if (cinemaState.shotIdx >= shots.length) {
-    stopCinematic();
+    stopCinematic(true);
     return false;
   }
   const curShot = shots[cinemaState.shotIdx];
@@ -1773,12 +1979,17 @@ function updateCinematic(dt) {
 
 const worldHelpers = {
   audio,
+  get player() {
+    return player;
+  },
   showSubtitle,
   showPickupShowcase,
   flashScreen,
   triggerCameraShake,
   unlockConceptStamp,
+  unlockStamp: unlockConceptStamp,
   openTerminal: (id) => terminals.openTerminal(id),
+  closeModal: () => terminals.close(true),
   openClueCard: (card) => terminals.openClueCard(card),
   openMechanismModal: (spec) => terminals.openMechanismModal(spec),
   updateHud: () => updateHud(),
@@ -1800,8 +2011,22 @@ const worldHelpers = {
     revealVitalsTemporarily(4.0);
     updateHud();
   },
+  applyHazardShock: (dmg = 15) => {
+    state.hp = Math.max(15, state.hp - Math.max(1, Math.round(Number(dmg) || 15)));
+    revealVitalsTemporarily(5.0);
+    flashScreen("damage-flash");
+    pipeline.triggerDamageFlash(0.88);
+    audio.playPlayerHurt();
+    updateHud();
+  },
   triggerNavigator: (silent = true, duration = 3.6) =>
     triggerDeadSpaceNavigator({ silent: Boolean(silent), duration }),
+  onSecretRoomBreached: (secretId) => notifySecretRoomBreached(secretId),
+  markObjectivesComplete: () => {
+    state.radarSolved = true;
+    state.routerSolved = true;
+    updateHud();
+  },
   onRadarBioSealUnlocked: () => {
     audio.playPickup();
     flashScreen("heal-flash");
@@ -1838,6 +2063,139 @@ const hudCache = {
 };
 
 let showcaseTimer = null;
+let milestoneTimer = null;
+
+function showMilestoneBanner({
+  theme = "secret",
+  kicker = "",
+  headline = "",
+  subcopyHtml = "",
+  durationMs = 5600,
+} = {}) {
+  const el = els.milestoneBanner;
+  if (!el) return;
+  if (milestoneTimer) {
+    clearTimeout(milestoneTimer);
+    milestoneTimer = null;
+  }
+  if (showcaseTimer) {
+    clearTimeout(showcaseTimer);
+    showcaseTimer = null;
+  }
+  els.pickupShowcase?.classList.add("hidden");
+  el.setAttribute("data-theme", theme);
+  if (els.mbKicker) els.mbKicker.textContent = kicker;
+  if (els.mbHeadline) els.mbHeadline.textContent = headline;
+  if (els.mbSubcopy) els.mbSubcopy.innerHTML = subcopyHtml;
+
+  // Restart CSS pop-in + light-sheen animation cleanly
+  el.classList.add("hidden");
+  void el.offsetWidth;
+  el.classList.remove("hidden");
+
+  milestoneTimer = setTimeout(() => {
+    el.classList.add("hidden");
+    milestoneTimer = null;
+  }, durationMs);
+}
+
+function notifySecretRoomBreached(secretId) {
+  if (state.secretBreachedThisRun) return;
+  state.secretBreachedThisRun = true;
+
+  const fallbackId = CAMPAIGN_SECRET_IDS[state.episode - 1] || `ep${state.episode}_secret`;
+  const canonicalId = CAMPAIGN_SECRET_IDS.includes(secretId) ? secretId : fallbackId;
+  const set = new Set(campaignProgress.breachedSecrets || []);
+  const isNewSecret = !set.has(canonicalId);
+  if (CAMPAIGN_SECRET_IDS.includes(canonicalId)) {
+    set.add(canonicalId);
+  }
+  campaignProgress.breachedSecrets = CAMPAIGN_SECRET_IDS.filter((id) => set.has(id));
+  const count = campaignProgress.breachedSecrets.length;
+  const firstEver = !campaignProgress.seenFirstSecretBanner;
+  campaignProgress.seenFirstSecretBanner = true;
+
+  if (count === CAMPAIGN_SECRET_IDS.length && isNewSecret) {
+    state.scoreBonus += 750;
+  }
+
+  persistCampaignLocal();
+  syncTitleScreenEpisodeUI();
+  syncCampaignToServer();
+  audio.playMilestoneFanfare?.("secret");
+
+  if (firstEver) {
+    showMilestoneBanner({
+      theme: "secret",
+      kicker: `★ SECRET ARCHIVE DISCOVERED · ${count} OF ${CAMPAIGN_SECRET_IDS.length} ★`,
+      headline: "SECRET ROOM UNLOCKED!",
+      subcopyHtml:
+        "<strong>7 secret rooms</strong> across 7 floors (1 hidden barricade per level) hold <strong>real-world scandal relics (+250 PTS)</strong> &amp; ammo &ndash; find <strong>7/7</strong> for Master Archivist!",
+      durationMs: 7000,
+    });
+  } else if (count >= CAMPAIGN_SECRET_IDS.length) {
+    showMilestoneBanner({
+      theme: "secret",
+      kicker: `★ COMPLETE COLLECTION · 7 OF 7 SECRET ARCHIVES ★`,
+      headline: "ALL 7 SECRET ROOMS FOUND!",
+      subcopyHtml:
+        "<strong>Master Forensic Archivist Unlocked (+750 PTS)!</strong> Every real-world clinical &amp; AI audit archive from B1 to B7 recovered!",
+      durationMs: 6500,
+    });
+  } else {
+    showMilestoneBanner({
+      theme: "secret",
+      kicker: `★ SECRET ARCHIVE DISCOVERED · ${count} OF ${CAMPAIGN_SECRET_IDS.length} ★`,
+      headline: "SECRET ROOM UNLOCKED!",
+      subcopyHtml:
+        "Step inside to claim the <strong>Golden Forensic Relic (+250 PTS)</strong> &amp; hidden supply cache!",
+      durationMs: 4600,
+    });
+  }
+}
+
+function notifyPatientRescued(subjectId) {
+  const set = new Set(campaignProgress.rescuedPatients || []);
+  const isNewPatient = CAMPAIGN_PATIENT_IDS.includes(subjectId) && !set.has(subjectId);
+  if (CAMPAIGN_PATIENT_IDS.includes(subjectId)) {
+    set.add(subjectId);
+  }
+  campaignProgress.rescuedPatients = CAMPAIGN_PATIENT_IDS.filter((id) => set.has(id));
+  const count = campaignProgress.rescuedPatients.length;
+  const firstEver = !campaignProgress.seenFirstPatientBanner;
+  campaignProgress.seenFirstPatientBanner = true;
+
+  if (count === CAMPAIGN_PATIENT_IDS.length && isNewPatient) {
+    state.scoreBonus += 1000;
+  }
+
+  persistCampaignLocal();
+  syncTitleScreenEpisodeUI();
+  syncCampaignToServer();
+
+  if (firstEver) {
+    audio.playMilestoneFanfare?.("patient");
+    showMilestoneBanner({
+      theme: "patient",
+      kicker: `✦ CLINICAL COHORT RESCUE · ${count} OF ${CAMPAIGN_PATIENT_IDS.length} PATIENTS SAVED ✦`,
+      headline: "TRIAL PATIENT RESCUED!",
+      subcopyHtml:
+        "Teal-scrub patients grant <strong>Darts / Med-Gels</strong> &amp; <strong>Rank S</strong>. Save all <strong>7 across B1&ndash;B6</strong> to unlock the <strong>Senior Scientist Promotion &amp; +1,000 PTS</strong> in the Finale!",
+      durationMs: 7200,
+    });
+  } else if (count >= CAMPAIGN_PATIENT_IDS.length && isNewPatient) {
+    audio.playMilestoneFanfare?.("patient");
+    showMilestoneBanner({
+      theme: "patient",
+      kicker: `✦ COMPLETE N=240 COHORT · ${CAMPAIGN_PATIENT_IDS.length} OF ${CAMPAIGN_PATIENT_IDS.length} PATIENTS SAVED ✦`,
+      headline: "ALL 7 TRIAL PATIENTS SAVED!",
+      subcopyHtml:
+        "<strong>Zero Patients Left Behind (+1,000 PTS)!</strong> Senior Clinical Data Scientist Promotion &amp; Signing Bonus unlocked for the Finale!",
+      durationMs: 6800,
+    });
+  }
+  return count;
+}
 
 function showPickupShowcase({
   kicker = "EVIDENCE LOGGED",
@@ -1912,14 +2270,45 @@ function hasClearSightToPoint(tx, ty, tz) {
     if (c.maxY - c.minY < 1.55) continue;
     const cid = String(c.id || "");
     if (
-      cid.includes("portcullis") ||
-      cid.includes("quarantine") ||
       cid.includes("flood") ||
       cid.includes("guard") ||
       cid.includes("chasm") ||
       cid.includes("ped") ||
       cid.includes("vat") ||
       cid.includes("motor")
+    ) {
+      continue;
+    }
+    const hitT = intersectRayBoxPadded(ox, oy, oz, rdx, rdy, rdz, c, maxCheck, 0.0, 0.0);
+    if (hitT < maxCheck) return false;
+  }
+  return true;
+}
+
+// Physical line-of-reach check: blocks interacting or rescuing through closed doors, glass booths, cages, and walls!
+function hasPhysicalReachToPoint(ox, oy, oz, tx, ty, tz, targetId = "") {
+  const dx = tx - ox;
+  const dy = ty - oy;
+  const dz = tz - oz;
+  const dist = Math.hypot(dx, dy, dz);
+  if (dist < 0.35) return true;
+  const invD = 1.0 / dist;
+  const rdx = dx * invD;
+  const rdy = dy * invD;
+  const rdz = dz * invD;
+  const maxCheck = Math.max(0.1, dist - 0.38);
+
+  const cols = world?.colliders || [];
+  for (let i = 0; i < cols.length; i++) {
+    const c = cols[i];
+    if (!c || !c.enabled) continue;
+    if (c.maxY - c.minY < 1.65) continue;
+    if (targetId && c.id === targetId) continue;
+    if (
+      tx >= c.minX - 0.18 &&
+      tx <= c.maxX + 0.18 &&
+      tz >= c.minZ - 0.18 &&
+      tz <= c.maxZ + 0.18
     ) {
       continue;
     }
@@ -2083,6 +2472,7 @@ function updateArCalloutLayer(nearestCand = null) {
   for (let i = 0; i < survs.length; i++) {
     const s = survs[i];
     if (!s || s.rescued || s.casualty) continue;
+    if (typeof s.isLocked === "function" && s.isLocked()) continue;
     const wx = s.position.x;
     const wy = s.position.y + 1.38;
     const wz = s.position.z;
@@ -2349,6 +2739,8 @@ function applyWorldStateAndPrewarm(epNum) {
   state.visorToggled = false;
   state.visorHeld = false;
   state.visorActive = false;
+  state.aimHeld = false;
+  weaponRig.setAiming(false);
   pipeline.setVisorActive(false);
   els.visorHud?.classList.add("hidden");
   els.visorTint?.classList.add("hidden");
@@ -2381,7 +2773,8 @@ function applyWorldStateAndPrewarm(epNum) {
 
   entityManager.setWorld(world);
   state.survivorsRescued = 0;
-  state.totalSurvivors = entityManager.survivors.length || (epNum === 1 ? 2 : 1);
+  state.totalSurvivors = entityManager.survivors.length;
+  state.secretBreachedThisRun = false;
   state.hostilesNeutralized = 0;
   state.friendlyFireHits = 0;
 
@@ -2392,6 +2785,9 @@ function applyWorldStateAndPrewarm(epNum) {
   player.floorY = world.getFloorHeightAt(player.x, player.z);
   player.y = player.floorY + 1.48;
   player.camZoomBlend = 0;
+  player.aimBlend = 0;
+  player.shoulderSide = 1;
+  player.camLateral = 0.56;
 
   terminals.resetForEpisode(epNum);
 
@@ -2427,7 +2823,8 @@ function applyWorldStateAndPrewarm(epNum) {
 }
 
 function loadEpisode(epNum, launchIntoIntro = false) {
-  const targetEp = [1, 2, 3, 4].includes(Number(epNum)) ? Number(epNum) : 1;
+  const targetEp = [1, 2, 3, 4, 5, 6, 7].includes(Number(epNum)) ? Number(epNum) : 1;
+  clearEndgameTimers();
   if (introTimer) {
     clearInterval(introTimer);
     introTimer = null;
@@ -2440,8 +2837,13 @@ function loadEpisode(epNum, launchIntoIntro = false) {
     clearTimeout(showcaseTimer);
     showcaseTimer = null;
   }
+  if (milestoneTimer) {
+    clearTimeout(milestoneTimer);
+    milestoneTimer = null;
+  }
   els.radioSubtitle?.classList.add("hidden");
   els.pickupShowcase?.classList.add("hidden");
+  els.milestoneBanner?.classList.add("hidden");
   els.opticReadout?.classList.add("hidden");
   if (terminals.isOpen()) {
     terminals.close(true);
@@ -2530,11 +2932,25 @@ function computeSafeCheckpoint() {
     }
     return { x: 0.0, z: 12.2, yaw: 0 };
   }
-  // Episode 4
-  if (player.z < -10.5) {
-    return { x: 0.0, z: -12.2, yaw: 0 };
+  if (ep === 4) {
+    if (player.z < -10.5) {
+      return { x: 0.0, z: -12.2, yaw: 0 };
+    }
+    return { x: 0.0, z: 15.2, yaw: 0 };
   }
-  return { x: 0.0, z: 15.2, yaw: 0 };
+  if (ep === 5) {
+    if (player.z < -5.5) {
+      return { x: 0.0, z: -7.2, yaw: 0 };
+    }
+    return { x: 0.0, z: 15.2, yaw: 0 };
+  }
+  if (ep === 6) {
+    if (player.z < -5.5) {
+      return { x: 0.0, z: -7.2, yaw: 0 };
+    }
+    return { x: 0.0, z: 17.2, yaw: 0 };
+  }
+  return { x: 0.0, z: 3.5, yaw: 0 };
 }
 
 function respawnFromCheckpoint() {
@@ -2545,6 +2961,9 @@ function respawnFromCheckpoint() {
   player.pitch = 0;
   player.floorY = world.getFloorHeightAt(cp.x, cp.z);
   player.y = player.floorY + 1.48;
+  player.shoulderSide = 1;
+  player.camLateral = 0.56;
+  player.aimBlend = 0;
   state.hp = 75;
   state.invulnTimer = 2.6;
   if (state.armed && state.darts < 6) {
@@ -2648,6 +3067,7 @@ function armPlayer() {
     }
   }
 
+  world.onPlayerArmed?.(worldHelpers);
   updateHud();
   return getDebugState();
 }
@@ -2735,28 +3155,28 @@ function renderVisorScanReadout(scan) {
 }
 
 function updateReticleAffordance() {
+  const lockedSeat = Boolean(world?.isMovementLocked?.());
+  const showCrosshair = Boolean(
+    state.shiftStarted && state.armed && !lockedSeat && !terminals.isOpen() && !state.introOpen && !state.victory
+  );
   if (els.crosshair) {
-    els.crosshair.classList.toggle("is-moving", Boolean(state.playerMoving && !state.visorActive));
-    els.crosshair.classList.toggle("is-aiming", Boolean(state.visorActive));
+    els.crosshair.classList.toggle("hidden", !showCrosshair);
+    els.crosshair.classList.toggle("is-moving", Boolean(state.playerMoving && !state.aimHeld));
+    els.crosshair.classList.toggle("is-aiming", Boolean(state.aimHeld && state.armed));
   }
 
-  if (
-    !state.shiftStarted ||
-    !state.armed ||
-    terminals.isOpen() ||
-    state.introOpen ||
-    state.victory
-  ) {
+  if (!showCrosshair || !state.armed) {
     if (state.reticleKind !== "idle") {
       state.reticleKind = "idle";
       state.reticleLabel = "";
       els.crosshair?.setAttribute("data-target", "idle");
       els.reticleTag?.classList.add("hidden");
     }
+    weaponRig.updateAimLaser(false, null, null, "idle");
     return;
   }
 
-  const probe = entityManager.getReticleTarget(camera);
+  const probe = entityManager.getReticleTarget(camera, state.aimHeld);
   if (probe.kind !== state.reticleKind || probe.label !== state.reticleLabel) {
     state.reticleKind = probe.kind;
     state.reticleLabel = probe.label;
@@ -2768,10 +3188,23 @@ function updateReticleAffordance() {
       els.reticleTag.textContent = probe.label || "";
     }
   }
+
+  if (state.aimHeld && probe.hitPoint) {
+    if (weaponRig.root.visible) {
+      weaponRig.getMuzzleWorldPosition(_muzzlePos);
+      weaponRig.updateAimLaser(true, _muzzlePos, probe.hitPoint, probe.kind);
+    } else {
+      _laserFallbackStart.copy(camera.position);
+      _laserFallbackStart.y -= 0.14;
+      weaponRig.updateAimLaser(true, _laserFallbackStart, probe.hitPoint, probe.kind);
+    }
+  } else {
+    weaponRig.updateAimLaser(false, null, null, "idle");
+  }
 }
 
 function fireDart() {
-  if (terminals.isOpen() || state.introOpen || state.victory) {
+  if (terminals.isOpen() || state.introOpen || state.victory || world?.isMovementLocked?.()) {
     return { fired: false, reason: "modal_open" };
   }
   if (!state.armed) {
@@ -2795,12 +3228,17 @@ function fireDart() {
   weaponRig.getMuzzleWorldPosition(_muzzlePos);
   audio.playDartShot();
 
-  const shotRes = entityManager.fireDart(camera, _muzzlePos);
+  const shotRes = entityManager.fireDart(camera, _muzzlePos, state.aimHeld);
 
   if (shotRes?.hit) {
     if (els.crosshair) {
+      const isCrit = Boolean(shotRes.critical);
       els.crosshair.classList.add("hit");
-      setTimeout(() => els.crosshair?.classList.remove("hit"), 140);
+      if (isCrit) els.crosshair.classList.add("is-crit");
+      setTimeout(() => {
+        els.crosshair?.classList.remove("hit");
+        els.crosshair?.classList.remove("is-crit");
+      }, isCrit ? 180 : 140);
     }
 
     if (shotRes.type === "enemy") {
@@ -2858,7 +3296,7 @@ function fireDart() {
 }
 
 function meleeShove() {
-  if (!state.shiftStarted || terminals.isOpen() || state.victory) return false;
+  if (!state.shiftStarted || terminals.isOpen() || state.introOpen || state.victory || world?.isMovementLocked?.()) return false;
   if (state.shoveCooldown > 0) return false;
 
   state.shoveCooldown = 0.82;
@@ -2875,6 +3313,7 @@ function meleeShove() {
   if (res?.secretBreached) {
     triggerCameraShake(0.22, 0.045);
     flashScreen("heal-flash");
+    notifySecretRoomBreached(res.secretId);
     showSubtitle(
       "<strong>Hidden Compartment Breached.</strong> Inspect inside for a relic &amp; supplies.",
       "stamp",
@@ -2911,11 +3350,15 @@ function findNearestInteractCandidate() {
 
   for (const s of entityManager.survivors) {
     if (s.rescued || s.casualty) continue;
+    if (typeof s.isLocked === "function" && s.isLocked()) continue;
     const dx = s.position.x - _heroCenter.x;
     const dy = s.position.y + 1.0 - _heroCenter.y;
     const dz = s.position.z - _heroCenter.z;
     const horiz = Math.hypot(dx, dz);
     if (horiz <= 2.85 && Math.abs(dy) <= 2.0) {
+      if (!hasPhysicalReachToPoint(_heroCenter.x, _heroCenter.y, _heroCenter.z, s.position.x, s.position.y + 1.0, s.position.z, s.id)) {
+        continue;
+      }
       const dot = horiz > 0.05 ? (dx * _forwardVec.x + dz * _forwardVec.z) / horiz : 1.0;
       if (dot > -0.35 || horiz < 1.35) {
         const lookWeight = dot > 0.45 ? 0.62 : 1.12;
@@ -2944,6 +3387,9 @@ function findNearestInteractCandidate() {
     const maxR = Number(item.radius || 2.5) + 0.25;
 
     if (dist <= maxR && Math.abs(dy) <= 2.1) {
+      if (!hasPhysicalReachToPoint(_heroCenter.x, _heroCenter.y, _heroCenter.z, item.position.x, item.position.y, item.position.z, item.id)) {
+        continue;
+      }
       if (item.facingNormal && !isScreenFacingValid(item, player.x, player.z, _forwardVec.x, _forwardVec.z)) {
         continue;
       }
@@ -3003,13 +3449,18 @@ function triggerInteract() {
           ? res.message || cand.survivor.rescueMessage || cand.survivor.rescueNote
           : cand.survivor.rescueNote || res.message || cand.survivor.rescueMessage;
 
-      showPickupShowcase({
-        icon: "checked",
-        kicker: `PATIENT ${res.id} VERIFIED SAFE`,
-        title: cand.survivor.rescueTitle || `Clinical Record Cleared (${bonusTxt})`,
-        rule: escapeHtmlInline(clinicalExplain || `Uninfected trial participant verified (${bonusTxt}).`),
-        durationMs: 5600,
-      });
+      const wasFirstPatient = !campaignProgress.seenFirstPatientBanner;
+      const campaignPatCount = notifyPatientRescued(res.id);
+
+      if (!wasFirstPatient && campaignPatCount < CAMPAIGN_PATIENT_IDS.length) {
+        showPickupShowcase({
+          icon: "checked",
+          kicker: `PATIENT ${res.id} VERIFIED SAFE · CAMPAIGN ${campaignPatCount}/${CAMPAIGN_PATIENT_IDS.length}`,
+          title: cand.survivor.rescueTitle || `Clinical Record Cleared (${bonusTxt})`,
+          rule: escapeHtmlInline(clinicalExplain || `Uninfected trial participant verified (${bonusTxt}).`),
+          durationMs: 5600,
+        });
+      }
 
       showSubtitle(
         `<strong>Patient ${res.id} Rescued</strong> (${bonusTxt}) &ndash; press <kbd>Q</kbd> anytime to follow the next Path.`,
@@ -3025,24 +3476,13 @@ function triggerInteract() {
   const item = cand.item;
   const kind = item.type;
 
-  // Strict Episode 1 Linear Step Gate: Armory -> Radar -> Morgue -> Lift
-  // (Rescuing uninfected patients SUBJ-121 & SUBJ-019 is an optional bonus, matching Episodes 2-4.)
-  if (state.episode === 1 && (kind === "hidden_door" || kind === "terminal")) {
-    if (!state.armed) {
-      audio.playHackError();
-      triggerDeadSpaceNavigator({ silent: false, duration: 4.2 });
-      showSubtitle(
-        "<strong>Step 1 First:</strong> Equip your Tranquilizer Dart Gun at the Lobby Armory desk (follow the cyan <kbd>Q</kbd> Path)!",
-        "warn",
-        4200
-      );
-      return { interacted: true, kind: "linear_gate", id: item.id };
-    }
-  }
-
   if (typeof world.handleWorldInteract === "function") {
+    const wasUnbreachedSecret = kind === "breakable_secret" && !item.collected;
     const handled = world.handleWorldInteract(item, worldHelpers);
     if (handled) {
+      if (wasUnbreachedSecret && item.collected) {
+        notifySecretRoomBreached(item.id);
+      }
       updateHud();
       return { interacted: true, kind, id: item.id };
     }
@@ -3112,6 +3552,49 @@ function triggerInteract() {
     return { interacted: true, kind, id: item.id };
   }
 
+  if (kind === "breakable_secret") {
+    const breachedNow = typeof item.triggerBreach === "function" ? item.triggerBreach() : false;
+    if (breachedNow) {
+      audio.playSecretChime?.();
+      audio.playDoorSlide?.();
+      flashScreen("heal-flash");
+      triggerCameraShake(0.22, 0.042);
+      notifySecretRoomBreached(item.id);
+      showSubtitle(
+        "<strong>Secret Compartment Breached!</strong> Step inside to claim the hidden clinical relic.",
+        "stamp",
+        4600
+      );
+      updateHud();
+    }
+    return { interacted: true, kind, id: item.id, breached: breachedNow };
+  }
+
+  if (kind === "pickup_relic") {
+    item.consume();
+    const pts = Number(item.pointsBonus || 250);
+    state.scoreBonus += pts;
+    if (item.stampSlot) {
+      unlockConceptStamp(item.stampSlot);
+    } else if (item.stampId) {
+      unlockConceptStamp(item.stampId);
+    }
+    audio.playSecretChime?.();
+    audio.playPickup();
+    flashScreen("heal-flash");
+    const bullets =
+      Array.isArray(item.lines) && item.lines.length > 0
+        ? item.lines.slice(0, 2)
+        : [item.summary || "Secret clinical archive relic recovered (+250 PTS)."];
+    terminals.openClueCard({
+      kicker: item.subtitle || `SECRET FORENSIC RELIC (+${pts} PTS)`,
+      title: item.title || "SECRET RELIC",
+      bullets,
+    });
+    updateHud();
+    return { interacted: true, kind, id: item.id };
+  }
+
   if (kind === "terminal") {
     const tid = item.id || (item.terminalType === "router" ? "router_terminal" : "radar_terminal");
     terminals.openTerminal(tid);
@@ -3119,9 +3602,9 @@ function triggerInteract() {
   }
 
   if (kind === "elevator_lever") {
-    state.victory = true;
-    audio.playHackSuccess();
-    terminals.openVictoryDossier({
+    state.aimHeld = false;
+    weaponRig.setAiming(false);
+    const victoryPayload = {
       episode: state.episode,
       scoreBonus: state.scoreBonus,
       radarSolved: state.radarSolved,
@@ -3130,12 +3613,57 @@ function triggerInteract() {
       survivorsRescued: entityManager.survivorsRescued,
       survivorsLost: entityManager.survivorsLost,
       totalSurvivors: state.totalSurvivors,
+      secretFound: state.secretBreachedThisRun,
       hostilesNeutralized: entityManager.enemiesSedated,
       friendlyFireHits: entityManager.friendlyFireCount,
       defibUsedCount: state.defibUsedCount,
       stampsUnlocked: state.unlockedStamps.size,
       elapsedSeconds: state.elapsedShiftSeconds,
-    });
+    };
+
+    // Episode 06 Dramatic Cliffhanger: Wada Ong steps behind Keon & knocks him out cold with a pistol butt!
+    if (state.episode === 6 && typeof world.startAmbushCutscene === "function") {
+      state.victory = true;
+      world.startAmbushCutscene(player);
+      const koOverlay = document.getElementById("knockout-overlay");
+      showSubtitle("<strong>WAIT &ndash; FOOTSTEPS BEHIND YOU!</strong>", "danger", 1600);
+      endgameTimers.push(
+        setTimeout(() => {
+          audio.playKnockoutWhack?.();
+          triggerCameraShake(0.45, 0.09);
+          flashScreen("damage-flash");
+          koOverlay?.classList.remove("hidden");
+        }, 720)
+      );
+      endgameTimers.push(
+        setTimeout(() => {
+          koOverlay?.classList.add("hidden");
+          terminals.openVictoryDossier(victoryPayload);
+        }, 2550)
+      );
+      return { interacted: true, kind: "elevator_lever", victory: true, ambush: true };
+    }
+
+    // Episode 07 Grand Campaign Finale: Sunlit Cast Toast & Dawn Exit Celebration Cutscene!
+    if (state.episode === 7 && typeof world.getFinaleCinematic === "function") {
+      world.prepareFinaleStage?.(player);
+      audio.playStudioRevealFanfare?.();
+      flashScreen("heal-flash");
+      const seq = world.getFinaleCinematic(victoryPayload);
+      if (seq && Array.isArray(seq.shots) && seq.shots.length > 0) {
+        seq.onComplete = () => {
+          state.victory = true;
+          audio.playHackSuccess();
+          terminals.openVictoryDossier(victoryPayload);
+        };
+        startCinematic(seq);
+        return { interacted: true, kind: "elevator_lever", victory: true, finale: true };
+      }
+    }
+
+    state.victory = true;
+    audio.playHackSuccess();
+    terminals.openVictoryDossier(victoryPayload);
     return { interacted: true, kind: "elevator_lever", victory: true };
   }
 
@@ -3169,6 +3697,18 @@ function syncAudioZone() {
 }
 
 function updatePlayerMovement(dt) {
+  if (world?.isMovementLocked?.()) {
+    player.yaw = Math.max(-0.62, Math.min(0.62, player.yaw));
+    player.pitch = Math.max(-0.32, Math.min(0.4, player.pitch));
+    player.lastForward = 0;
+    player.lastStrafe = 0;
+    state.playerMoving = false;
+    player.floorY = world.getFloorHeightAt(player.x, player.z);
+    player.y = player.floorY + 1.24;
+    syncCameraToPlayer(dt);
+    return { moveSpeed: 0, sprinting: false };
+  }
+
   const turnSpeed = 2.25;
   const pitchKeySpeed = 1.45;
   if (keysDown.has("ArrowLeft") || keysDown.has("KeyJ")) player.yaw += turnSpeed * dt;
@@ -3192,10 +3732,11 @@ function updatePlayerMovement(dt) {
   const sprinting =
     isMoving &&
     (keysDown.has("ShiftLeft") || keysDown.has("ShiftRight")) &&
+    !state.aimHeld &&
     !state.visorActive;
 
   const injurySpeedMul = state.hp <= 30 ? 0.82 : state.hp <= 60 ? 0.94 : 1.0;
-  const baseSpeed = (state.visorActive ? 3.2 : sprinting ? 6.2 : 4.3) * injurySpeedMul;
+  const baseSpeed = (state.aimHeld ? 3.2 : sprinting ? 6.2 : 4.3) * injurySpeedMul;
 
   let moveSpeed = 0;
   if (isMoving) {
@@ -3376,7 +3917,23 @@ function updateOnboardingTip() {
     tipHtml =
       "<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move &middot; Press <kbd>Q</kbd> anytime to project the 3D Objective Path";
   } else if (
+    state.episode === 7 &&
+    world?.isMovementLocked?.() &&
+    state.elapsedShiftSeconds < 6.0
+  ) {
+    tipHtml =
+      "Tied to the chair &ndash; look around and press <kbd>E</kbd> to answer Wada Ong";
+  } else if (
     state.episode >= 2 &&
+    !state.armed &&
+    state.distanceWalked < 1.8 &&
+    state.elapsedShiftSeconds < 6.0
+  ) {
+    tipHtml =
+      "Press <kbd>Q</kbd> anytime for 3D Objective Path &middot; <kbd>E</kbd> Interact &middot; <kbd>F</kbd> Kick Secret Doors";
+  } else if (
+    state.episode >= 2 &&
+    state.armed &&
     state.distanceWalked < 1.6 &&
     state.elapsedShiftSeconds < 4.5
   ) {
@@ -3836,7 +4393,7 @@ canvas.addEventListener("mousedown", (ev) => {
   if (!state.shiftStarted || state.introOpen || terminals.isOpen()) return;
   if (cinemaState.active) {
     ev.preventDefault();
-    stopCinematic();
+    stopCinematic(true);
     return;
   }
 
@@ -3848,6 +4405,10 @@ canvas.addEventListener("mousedown", (ev) => {
 
   if (ev.button === 2 || (ev.button === 0 && ev.ctrlKey)) {
     ev.preventDefault();
+    if (state.armed && !world?.isMovementLocked?.()) {
+      state.aimHeld = true;
+      weaponRig.setAiming(true);
+    }
     return;
   }
 
@@ -3856,25 +4417,16 @@ canvas.addEventListener("mousedown", (ev) => {
     hasMouseSample = true;
     lastMouseX = ev.clientX;
     lastMouseY = ev.clientY;
-    if (state.armed) {
+    if (state.armed && !world?.isMovementLocked?.()) {
       fireDart();
     }
   }
 });
 
 window.addEventListener("mouseup", (ev) => {
-  if (ev.button === 2 || (ev.button === 0 && rmbDownAt > 0)) {
-    if (rmbDownAt > 0) {
-      const heldMs = performance.now() - rmbDownAt;
-      rmbDownAt = 0;
-      if (heldMs < 220) {
-        setVisorState(false, !visorToggledAtRmbDown);
-      } else {
-        setVisorState(false, visorToggledAtRmbDown);
-      }
-    } else if (state.visorHeld) {
-      setVisorState(false, state.visorToggled);
-    }
+  if (ev.button === 2 || (ev.button === 0 && state.aimHeld && !leftMouseDown)) {
+    state.aimHeld = false;
+    weaponRig.setAiming(false);
   }
   if (ev.button === 0) {
     leftMouseDown = false;
@@ -3898,7 +4450,7 @@ window.addEventListener("mousemove", (ev) => {
       return;
     }
 
-    const sens = (state.visorActive ? 0.00165 : 0.00225) * (state.aimSensitivity || 1.0);
+    const sens = (state.aimHeld ? 0.00145 : 0.00225) * (state.aimSensitivity || 1.0);
     player.yaw -= mx * sens;
     player.pitch = Math.max(-0.68, Math.min(0.56, player.pitch - my * sens * 0.88));
     return;
@@ -3950,7 +4502,7 @@ window.addEventListener("keydown", (ev) => {
     ) {
       ev.preventDefault();
       audio.playKeyClick?.();
-      stopCinematic();
+      stopCinematic(true);
     }
     return;
   }
@@ -3976,7 +4528,7 @@ window.addEventListener("keydown", (ev) => {
       return;
     }
     const numEp = Number(ev.key);
-    if ([1, 2, 3, 4].includes(numEp)) {
+    if ([1, 2, 3, 4, 5, 6, 7].includes(numEp)) {
       ev.preventDefault();
       loadEpisode(numEp, false);
       return;

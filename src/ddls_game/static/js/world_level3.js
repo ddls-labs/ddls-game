@@ -503,6 +503,13 @@ export function buildLevel3World(scene, textures = {}, makeSignTexture = null) {
   });
   addBoundsBox(11.0, 11.4, 2.8, 4.4, 0.0, 4.0, tealBrickWallMat, { name: "WallZ1EastLintel" });
 
+  // Physical Sliding East Wing Bulkhead Door (x = 11.2, z: 0.0..4.0, y: 0..2.8) – opens when vatHarmonized!
+  const eastWingDoor = addBoundsBox(11.1, 11.3, 0.02, 2.78, 0.04, 3.96, kit.materials.sectionDoorMat, {
+    name: "eastWingDoor",
+  });
+  const eastWingDoorCol = kit.addCollider(11.0, 11.4, 0.0, 2.8, 0.0, 4.0, "eastWingDoorCol", true);
+  let eastWingDoorAnim = 0;
+
   addCeilingFixture(0.0, 4.4, 9.6, 1.8, 0.5, amberGlowMat);
   addCeilingFixture(-9.0, 4.4, 3.0, 0.5, 1.6, amberGlowMat);
   addCeilingFixture(9.0, 4.4, 3.0, 0.5, 1.6, amberGlowMat);
@@ -577,35 +584,36 @@ export function buildLevel3World(scene, textures = {}, makeSignTexture = null) {
   addGuardrailZ(-5.82, -2.42, -4.76, 0.0, 3);
   addGuardrailZ(-5.82, -2.42, -1.04, 0.0, 3);
 
-  // Flood-Barrier Gate & Collider at Top of South Ramp (blocks descent while cistern is flooded!)
-  const floodCollider = kit.addCollider(
+  // Physical Sliding Basin Floodgate Barrier at Lower Basin Ramp Top (x: -2.2..2.2, z = 7.9, y: 0..1.45)
+  const rampGateCol = kit.addCollider(
     -2.2,
     2.2,
-    -2.4,
-    1.22,
-    6.88,
-    7.26,
-    "ep3_flood_barrier",
+    0.0,
+    1.45,
+    7.72,
+    8.08,
+    "rampGateCol",
     true
   );
-  const floodGateGroup = new THREE.Group();
-  floodGateGroup.position.set(0, 0, 7.06);
-  kit.worldGroup.add(floodGateGroup);
-  addBoundsBox(-2.14, 2.14, 0.36, 0.56, -0.07, 0.07, hazardTrimMat, { parent: floodGateGroup });
-  addBoundsBox(-2.14, 2.14, 0.78, 0.96, -0.06, 0.06, copperTrimMat, { parent: floodGateGroup });
+  const rampGateMesh = new THREE.Group();
+  rampGateMesh.name = "rampGateMesh";
+  rampGateMesh.position.set(0, 0, 7.9);
+  kit.worldGroup.add(rampGateMesh);
+  addBoundsBox(-2.14, 2.14, 0.04, 1.42, -0.07, 0.07, kit.makeSectionDoorMat(2, 1), { parent: rampGateMesh });
+  addBoundsBox(-2.12, 2.12, 0.56, 0.82, -0.085, 0.085, hazardTrimMat, { parent: rampGateMesh });
   const floodGateBeaconMat = kit.makeBasicMat({ color: 0xef4444 });
-  addBoundsBox(-0.28, 0.28, 0.98, 1.09, -0.08, 0.08, floodGateBeaconMat, { parent: floodGateGroup });
+  addBoundsBox(-0.28, 0.28, 1.32, 1.44, -0.09, 0.09, floodGateBeaconMat, { parent: rampGateMesh });
   kit.addSign(
-    1.86,
+    2.0,
     0.34,
     0,
-    0.66,
-    0.13,
+    1.08,
+    0.14,
     0,
-    "FLOODED PIPELINE – DO NOT DESCEND",
-    "TURN ALL 3 SLUICE WHEELS TO DRAIN CISTERN",
+    "BASIN FLOODGATE – DO NOT DESCEND",
+    "HARMONIZE WEST LAB & DRAIN ALL 3 SLUICES",
     { style: "hazard_stencil", thin: true },
-    floodGateGroup
+    rampGateMesh
   );
 
   // Animated 3D Toxic-Amber Water Surface inside Cistern Pit (x: -6.96..6.96, z: -1.96..7.96)
@@ -1069,6 +1077,7 @@ export function buildLevel3World(scene, textures = {}, makeSignTexture = null) {
     position: new THREE.Vector3(-8.6, 1.1, 3.0),
     mesh: sw1.wheelMesh,
     callout: wheel1Callout,
+    enabled: false,
     radius: 2.35,
   });
 
@@ -1091,6 +1100,7 @@ export function buildLevel3World(scene, textures = {}, makeSignTexture = null) {
     position: new THREE.Vector3(8.6, 1.1, 3.0),
     mesh: sw2.wheelMesh,
     callout: wheel2Callout,
+    enabled: false,
     radius: 2.35,
   });
 
@@ -1113,6 +1123,7 @@ export function buildLevel3World(scene, textures = {}, makeSignTexture = null) {
     position: new THREE.Vector3(3.8, 1.1, -3.8),
     mesh: sw3.wheelMesh,
     callout: wheel3Callout,
+    enabled: false,
     radius: 2.35,
   });
 
@@ -1648,8 +1659,9 @@ export function buildLevel3World(scene, textures = {}, makeSignTexture = null) {
   );
 
   // Doors sit strictly inside bulkhead z: [-18.26, -18.14], y: [-2.38, 0.78] -> 0 coplanar faces closed or open!
-  const liftDoorLeft = addBoundsBox(-1.98, -0.02, -2.38, 0.78, -18.26, -18.14, blastDoorMat);
-  const liftDoorRight = addBoundsBox(0.02, 1.98, -2.38, 0.78, -18.26, -18.14, blastDoorMat);
+  const ep3LeafDoorMat = kit.makeSectionDoorMat(1, 2);
+  const liftDoorLeft = addBoundsBox(-1.98, -0.02, -2.38, 0.78, -18.26, -18.14, ep3LeafDoorMat);
+  const liftDoorRight = addBoundsBox(0.02, 1.98, -2.38, 0.78, -18.26, -18.14, ep3LeafDoorMat);
 
   // B4 Extraction Elevator Lever (x = 0, z = -21.6, y = -1.2)
   const leverStandGroup = new THREE.Group();
@@ -1749,6 +1761,7 @@ export function buildLevel3World(scene, textures = {}, makeSignTexture = null) {
       id: "SUBJ-142",
       subjectId: "SUBJ-142",
       siteId: "SiteC",
+      isLocked: () => quarantineCollider.enabled,
       position: new THREE.Vector3(-18.2, 0.0, 4.2),
       x: -18.2,
       y: 0.0,
@@ -1798,7 +1811,9 @@ export function buildLevel3World(scene, textures = {}, makeSignTexture = null) {
 
     if (count === 3 && !cisternDrained) {
       cisternDrained = true;
-      floodCollider.enabled = false;
+      if (vatHarmonized) {
+        rampGateCol.enabled = false;
+      }
       if (kojimaBoxSecret?.item && !kojimaBoxSecret.item.collected && kojimaBoxSecret.item.callout) {
         kojimaBoxSecret.item.callout.arHidden = false;
       }
@@ -1850,16 +1865,6 @@ export function buildLevel3World(scene, textures = {}, makeSignTexture = null) {
 
     // 1. Sluice Wheel 1 (West Catwalk – Cut Bad Visits × Side-Effects Merge)
     if (item.id === "ep3_sluice_wheel_1") {
-      if (!vatHarmonized) {
-        helpers?.audio?.playHackError?.();
-        helpers?.triggerNavigator?.(false, 4.2);
-        helpers?.showSubtitle?.(
-          "<strong>Step 1 First:</strong> Harmonize Clinic C's HbA1c Dial in the West Molar Lab &ndash; follow the cyan <kbd>Q</kbd> Path!",
-          "warn",
-          4600
-        );
-        return true;
-      }
       const solveSluice1 = () => {
         if (!sluice1Solved) {
           sluice1Solved = true;
@@ -1901,8 +1906,8 @@ ${
               feedback: "Even with how='left', multiple matching rows on the right multiply the left table (2 × 2 = 4 rows for SUBJ-004).",
             },
             {
-              title: 'visits[visits["subject_id"].isin(subjects["subject_id"])]',
-              sub: "Keep multi-row tables separate; verify IDs against 1-row subjects",
+              title: 'Keep visits & adverse_events separate; validate IDs via subjects',
+              sub: 'Check visits["subject_id"].isin(subjects["subject_id"]) instead of joining multi-row tables directly',
               correct: true,
               feedback: "Direct multi-row join cut (1/3) – head across to East Valve 2!",
             },
@@ -1919,27 +1924,6 @@ ${
 
     // 2. Sluice Wheel 2 (East Catwalk)
     if (item.id === "ep3_sluice_wheel_2") {
-      if (!vatHarmonized) {
-        helpers?.audio?.playHackError?.();
-        helpers?.triggerNavigator?.(false, 4.2);
-        helpers?.showSubtitle?.(
-          "<strong>Step 1 First:</strong> Harmonize Clinic C's HbA1c Dial in the West Molar Lab &ndash; follow the cyan <kbd>Q</kbd> Path!",
-          "warn",
-          4600
-        );
-        return true;
-      }
-      if (!sluice1Solved) {
-        helpers?.audio?.playHackError?.();
-        helpers?.triggerNavigator?.(false, 4.2);
-        helpers?.showSubtitle?.(
-          "<strong>Sequential Sluices:</strong> Turn West Catwalk Sluice Wheel #1 first &ndash; follow the cyan <kbd>Q</kbd> Path!",
-          "warn",
-          4200
-        );
-        return true;
-      }
-
       const solveSluice2 = () => {
         if (!sluice2Solved) {
           sluice2Solved = true;
@@ -2001,18 +1985,6 @@ ${
 
     // 3. Sluice Wheel 3 (North Bridge – Summarize Side Effects First)
     if (item.id === "ep3_sluice_wheel_3") {
-      if (!vatHarmonized || !sluice1Solved || !sluice2Solved) {
-        helpers?.audio?.playHackError?.();
-        helpers?.triggerNavigator?.(false, 4.2);
-        helpers?.showSubtitle?.(
-          !vatHarmonized
-            ? "<strong>Step 1 First:</strong> Harmonize Clinic C's HbA1c Dial in the West Molar Lab (follow <kbd>Q</kbd> Path)!"
-            : "<strong>Sequential Sluices:</strong> Open Sluice Wheels #1 and #2 before North Sluice #3 (follow <kbd>Q</kbd> Path)!",
-          "warn",
-          4400
-        );
-        return true;
-      }
       const solveSluice3 = () => {
         if (!sluice3Solved) {
           sluice3Solved = true;
@@ -2086,6 +2058,16 @@ ${
         if (molarDialState === 1 && !vatHarmonized) {
           vatHarmonized = true;
           quarantineCollider.enabled = false;
+          eastWingDoorCol.enabled = false;
+          wheel1Item.enabled = true;
+          wheel1Item.active = true;
+          wheel2Item.enabled = true;
+          wheel2Item.active = true;
+          wheel3Item.enabled = true;
+          wheel3Item.active = true;
+          if (cisternDrained) {
+            rampGateCol.enabled = false;
+          }
           quarantineSign.setTexture(quarantineOpenTex);
           quarantineSign.setMeta(
             "QUARANTINE UNLOCKED – 7.67% MEAN",
@@ -2133,7 +2115,7 @@ ${
           kicker: "STEP 1 · UNIT HARMONIZER",
           title: "Convert European Clinic C (mmol/mol) onto the standard % HbA1c scale",
           problemHtml:
-            "US clinics report HbA1c in % (~7.7%), while European Clinic C sent mmol/mol (~36–63), making healthy patients look 5× off-scale.",
+            "US clinics report HbA1c in % (~7.7%), while European Clinic C sent mmol/mol (~36–63), making healthy patients look 5x off-scale. Clinical IFCC-to-NGSP reference rule: <code>% = (mmol/mol / 10.929) + 2.15</code> (for example, 60 mmol/mol = 7.64%).",
           getTelemetryHtml: (selIdx) => {
             const idx = typeof selIdx === "number" ? selIdx : vatHarmonized ? 1 : molarDialState;
             const cMean = idx === 0 ? "36.10" : idx === 1 ? " 7.67%" : idx === 2 ? "688.5" : " 6.30%";
@@ -2233,26 +2215,8 @@ SiteD (%)  │ <span class="tv-cyan">█████████░░░░░�
       return true;
     }
 
-    // 7. Idempotent Parquet Pipeline Console Gate Check
+    // 7. Idempotent Parquet Pipeline Console (physically gated by Basin Floodgate Barrier)
     if (item.id === "ep3_terminal" || item.type === "terminal") {
-      if (!vatHarmonized) {
-        helpers?.audio?.playKeyClick?.();
-        helpers?.showSubtitle?.(
-          "<strong>Pandera Exit Gate Blocked (SiteC Mean = 36.1!):</strong> Head up to the West Molar Lab and calibrate the Site-C Unit Dial to 7.67% first!",
-          "info",
-          4800
-        );
-        return true;
-      }
-      if (!cisternDrained) {
-        helpers?.audio?.playKeyClick?.();
-        helpers?.showSubtitle?.(
-          "<strong>Pipeline Flooded (1,055-Row Join Overflow!):</strong> Turn all 3 Cistern Sluice Wheels on the upper catwalks first!",
-          "info",
-          4600
-        );
-        return true;
-      }
       // Return false so main.js opens the terminal modal cleanly!
       return false;
     }
@@ -2492,15 +2456,22 @@ SiteD (%)  │ <span class="tv-cyan">█████████░░░░░�
     const targetOpacity = cisternDrained ? 0.34 : 0.76;
     toxicWaterMat.opacity += (targetOpacity - toxicWaterMat.opacity) * waterLerp;
 
-    // 2. Retract South Ramp Flood-Barrier Gate smoothly upward/aside when drained
+    // 2. Slide East Wing Door & Retract South Ramp Basin Floodgate Barrier smoothly when unlocked
+    if (vatHarmonized && eastWingDoorAnim < 1) {
+      eastWingDoorAnim = Math.min(1, eastWingDoorAnim + safeDt * 1.45);
+      eastWingDoor.position.y = 1.4 + eastWingDoorAnim * 2.85;
+      if (eastWingDoorAnim >= 1) {
+        eastWingDoor.visible = false;
+      }
+    }
     if (kojimaBoxSecret?.item?.callout) {
       kojimaBoxSecret.item.callout.arHidden = !cisternDrained;
     }
-    if (cisternDrained && floodGateOpenAnim < 1) {
+    if (vatHarmonized && cisternDrained && floodGateOpenAnim < 1) {
       floodGateOpenAnim = Math.min(1, floodGateOpenAnim + safeDt * 1.6);
-      floodGateGroup.position.y = -floodGateOpenAnim * 1.25;
+      rampGateMesh.position.y = -floodGateOpenAnim * 1.5;
       if (floodGateOpenAnim >= 1) {
-        floodGateGroup.visible = false;
+        rampGateMesh.visible = false;
       }
     }
 

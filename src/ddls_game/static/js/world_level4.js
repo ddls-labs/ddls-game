@@ -76,7 +76,7 @@ const WHEEL_SPECS = [
     modalKicker: "SEAL 1/3 · STAGE 1",
     modalTitle: "Put all 4 clinics on one % HbA1c scale before testing efficacy",
     problemHtml:
-      "Clinic C's raw 36–63 mmol/mol numbers inflate standard error 10× and hide the Treatment's real -1.19% reduction under p = 0.93.",
+      "Clinic C's raw 36–63 mmol/mol numbers inflate standard error 10x and hide the Treatment's real -1.19% reduction under p = 0.93. Clinical conversion reference: <code>% = (mmol/mol / 10.929) + 2.15</code>.",
     x: -4.2,
     z: 6.2,
     y: 1.05,
@@ -282,7 +282,7 @@ export function buildLevel4World(scene, textures = {}, makeSignTexture = null) {
     metalness: 0.22,
   });
   const obsidianWallMat = kit.makeMat({
-    map: kit.resolveTex(["lockerFront", "plasterWall"], 6, 2, "#283844", "#18242c"),
+    map: kit.resolveTex(["cinderblock", "plasterWall"], 6, 2, "#283844", "#18242c"),
     color: 0x98aebc,
   });
   const sanctumWallMat = kit.makeMat({
@@ -311,7 +311,7 @@ export function buildLevel4World(scene, textures = {}, makeSignTexture = null) {
     metalness: 0.86,
   });
   const darkObsidianTrimMat = kit.makeStdMat({
-    map: kit.resolveTex(["metalDoor", "cinderblock"], 2, 2, "#191827", "#0e0d17"),
+    map: kit.resolveTex(["morgueSteel", "cinderblock"], 2, 2, "#191827", "#0e0d17"),
     color: 0x3b3d54,
     roughness: 0.45,
     metalness: 0.58,
@@ -737,6 +737,13 @@ export function buildLevel4World(scene, textures = {}, makeSignTexture = null) {
     name: "z1_z2_threshold",
   });
 
+  // Physical Sliding Steel Wing Door – West Randomization Ward (x = -11.25, z: 1.0..5.0, y: 0..3.06)
+  const westWardDoor = kit.addBox(0.22, 3.02, 3.92, -11.25, 1.53, 3.0, kit.materials.sectionDoorMat, {
+    name: "westWardDoor",
+  });
+  const westWardDoorCol = kit.addCollider(-11.5, -11.0, 0, 3.06, 1.0, 5.0, "westWardDoorCol", true);
+  let westWardDoorAnim = 0;
+
   // East Rotunda Wall (x: 11.00..11.50, doorway to Zone 3 at z: 1.00..5.00, y: 0..3.06)
   kit.addBox(0.5, 4.8, 8.7, 11.25, 2.4, 9.37, obsidianWallMat, {
     collide: true,
@@ -753,6 +760,13 @@ export function buildLevel4World(scene, textures = {}, makeSignTexture = null) {
   kit.addBox(0.46, 0.3, 3.94, 11.25, -0.15, 3.0, rotundaFloorMat, {
     name: "z1_z3_threshold",
   });
+
+  // Physical Sliding Steel Wing Door – East Biomarker Bay (x = +11.25, z: 1.0..5.0, y: 0..3.06)
+  const eastBayDoor = kit.addBox(0.22, 3.02, 3.92, 11.25, 1.53, 3.0, kit.materials.sectionDoorMat, {
+    name: "eastBayDoor",
+  });
+  const eastBayDoorCol = kit.addCollider(11.0, 11.5, 0, 3.06, 1.0, 5.0, "eastBayDoorCol", true);
+  let eastBayDoorAnim = 0;
 
   // Directional gallery signs in Rotunda (0.08m proud of x = +-11.00)
   kit.addSign(
@@ -1770,7 +1784,7 @@ export function buildLevel4World(scene, textures = {}, makeSignTexture = null) {
   kit.worldGroup.add(consoleGroup);
   kit.addCollider(-0.68, 0.68, 0, 1.45, -20.14, -19.46, "ep4_sanctum_console_col", true);
 
-  kit.registerInteractable({
+  const ep4TerminalItem = kit.registerInteractable({
     id: "ep4_terminal",
     terminalId: "ep4_terminal",
     type: "terminal",
@@ -1781,6 +1795,7 @@ export function buildLevel4World(scene, textures = {}, makeSignTexture = null) {
     strictScreenView: true,
     mesh: consoleScreenMesh,
     callout: consoleCallout,
+    enabled: false,
     radius: 2.45,
     visorReadout: {
       title: "WELCH SIGNAL-VS-NOISE CORE CONSOLE",
@@ -1820,11 +1835,12 @@ export function buildLevel4World(scene, textures = {}, makeSignTexture = null) {
     true
   );
 
-  // Double Brass Blast Doors mounted 0.07m proud at z = -20.86 (zero wall overlap when sliding!)
-  const exitDoorLeft = kit.addBox(2.04, 2.88, 0.14, -1.06, 1.46, -20.86, burnishedBrassMat, {
+  // Double Steel Blast Doors mounted 0.07m proud at z = -20.86 (zero wall overlap when sliding!)
+  const ep4LeafDoorMat = kit.makeSectionDoorMat(1, 2);
+  const exitDoorLeft = kit.addBox(2.04, 2.88, 0.14, -1.06, 1.46, -20.86, ep4LeafDoorMat, {
     name: "sanctum_exit_door_left",
   });
-  const exitDoorRight = kit.addBox(2.04, 2.88, 0.14, 1.06, 1.46, -20.86, burnishedBrassMat, {
+  const exitDoorRight = kit.addBox(2.04, 2.88, 0.14, 1.06, 1.46, -20.86, ep4LeafDoorMat, {
     name: "sanctum_exit_door_right",
   });
 
@@ -2469,6 +2485,8 @@ export function buildLevel4World(scene, textures = {}, makeSignTexture = null) {
 
       if (alignedCount === 3 && !shadowsAligned) {
         shadowsAligned = true;
+        westWardDoorCol.enabled = false;
+        helpers.audio?.playDoorSlide?.();
         laserBeamMat.color.setHex(0xfacc15);
         laserBeamMat.opacity = 0.86;
         laserBeamLight.intensity = 3.9;
@@ -2542,19 +2560,11 @@ export function buildLevel4World(scene, textures = {}, makeSignTexture = null) {
 
     // 1B. West Ward Cohort Dropouts & Site-D Baseline Audit (`ep4_west_audit`)
     if (item.type === "west_audit" || item.id === "ep4_west_audit") {
-      if (!shadowsAligned) {
-        helpers.audio?.playHackError?.();
-        helpers.triggerNavigator?.(false, 4.2);
-        helpers.showSubtitle?.(
-          "<strong>Step 1 First:</strong> Focus the Center Hall 3-Stage 95% CI Projector &ndash; follow the cyan <kbd>Q</kbd> Path!",
-          "warn",
-          4600
-        );
-        return true;
-      }
       const applyWestAuditLock = () => {
         if (!westAuditLocked) {
           westAuditLocked = true;
+          eastBayDoorCol.enabled = false;
+          helpers.audio?.playDoorSlide?.();
           westAuditLedMat.color.setHex(0x10b981);
           westAuditCallout.updateLabel({
             icon: "checked",
@@ -2603,7 +2613,7 @@ export function buildLevel4World(scene, textures = {}, makeSignTexture = null) {
           kicker: "SEAL 2/3 · WEST WARD",
           title: "Balance Clinic D's sicker Day-0 baseline & audit 24 missing Week-24 labs",
           problemHtml:
-            "Clinic D started sicker on Day 0 (8.89%) and got 36 Placebo vs 24 Treatment – adjust ONLY for pre-treatment Day 0, never mid-trial Week 12.",
+            "Clinic D started sicker on Day 0 (8.89%) and received 36 Placebo vs. 24 Treatment patients, while 19 dropouts may be <strong>MNAR</strong> (Missing Not At Random – leaving due to side effects or poor response). Adjust ONLY for pre-treatment Day 0 + clinic site, never mid-trial Week 12:",
           getTelemetryHtml: (selIdx) => {
             const ok = selIdx === 1 || (selIdx === null && westAuditLocked);
             return `<pre class="term-viz-pre"><span class="tv-dim">&gt;&gt;&gt; pd.crosstab(subjects.site_id, subjects.group)</span>
@@ -2648,18 +2658,6 @@ Missing  : <span class="${ok ? "tv-ok" : "tv-warn"}">5 clotted tubes + 19 dropou
       item.id === "ep4_kojima_phack" ||
       item.id === "ep4_biomarker_slot"
     ) {
-      if (!shadowsAligned || !westAuditLocked) {
-        helpers.audio?.playHackError?.();
-        helpers.triggerNavigator?.(false, 4.2);
-        helpers.showSubtitle?.(
-          !shadowsAligned
-            ? "<strong>Step 1 First:</strong> Focus the Center Hall 95% CI Projector &ndash; follow the cyan <kbd>Q</kbd> Path!"
-            : "<strong>Step 2 First:</strong> Audit Clinic D &amp; 19 Dropouts in the West Ward &ndash; follow the cyan <kbd>Q</kbd> Path!",
-          "warn",
-          4600
-        );
-        return true;
-      }
       phackExposed = true;
       if (!bonferroniLocked && !bonferroniArmed) {
         biomarkerBoardSign.setTexture(biomarkerTrapTex);
@@ -2702,18 +2700,6 @@ Missing  : <span class="${ok ? "tv-ok" : "tv-warn"}">5 clotted tubes + 19 dropou
 
     // 3. Bonferroni Optical Cutoff Lever (0.05 / 20 = 0.0025)
     if (item.type === "bonferroni_lever" || item.id === "ep4_bonferroni_lever") {
-      if (!shadowsAligned || !westAuditLocked) {
-        helpers.audio?.playHackError?.();
-        helpers.triggerNavigator?.(false, 4.2);
-        helpers.showSubtitle?.(
-          !shadowsAligned
-            ? "<strong>Step 1 First:</strong> Focus the Center Hall 95% CI Projector &ndash; follow the cyan <kbd>Q</kbd> Path!"
-            : "<strong>Step 2 First:</strong> Audit Clinic D &amp; 19 Dropouts in the West Ward &ndash; follow the cyan <kbd>Q</kbd> Path!",
-          "warn",
-          4600
-        );
-        return true;
-      }
       if (bonferroniLocked) {
         helpers.audio?.playKeyClick?.();
         helpers.showSubtitle?.(
@@ -2787,6 +2773,8 @@ Missing  : <span class="${ok ? "tv-ok" : "tv-warn"}">5 clotted tubes + 19 dropou
     // 5B. Smoking-Gun Detective Investigation: Rogue Claude Code Laptop + Copilot-Only Memo!
     if (item.type === "leak_laptop" || item.id === "ep4_leak_laptop") {
       leakInvestigated = true;
+      ep4TerminalItem.enabled = true;
+      ep4TerminalItem.active = true;
       rogueLaptopScreen.setTexture(rogueScreenKilledTex);
       crimeCallout.updateLabel({
         icon: "checked",
@@ -2809,35 +2797,8 @@ Missing  : <span class="${ok ? "tv-ok" : "tv-warn"}">5 clotted tubes + 19 dropou
       return true;
     }
 
-    // 6. Deep Lab Terminal Seal Check
+    // 6. Deep Lab Terminal (physically gated by Obsidian Wing Doors, Drawbridge & DEV-LAPTOP-07 inspection)
     if (item.type === "terminal" && item.id === "ep4_terminal") {
-      if (!westAuditLocked) {
-        helpers.audio?.playHackError?.();
-        helpers.showSubtitle?.(
-          "<strong>West Seal #2 Missing!</strong> Verify Clinic D &amp; 19 dropouts in the <strong>West Randomization Ward</strong> first!",
-          "warn",
-          4800
-        );
-        return true;
-      }
-      if (!bonferroniLocked) {
-        helpers.audio?.playHackError?.();
-        helpers.showSubtitle?.(
-          "<strong>East Seal #3 Missing!</strong> Disarm the <strong>20-Biomarker P-Hack Scanner</strong> (<code>0.0025</code>) in the East Bay first!",
-          "warn",
-          5200
-        );
-        return true;
-      }
-      if (!leakInvestigated) {
-        helpers.audio?.playHackError?.();
-        helpers.showSubtitle?.(
-          "<strong>Forensic Hold!</strong> Inspect the glowing <strong>Rogue Laptop (DEV-LAPTOP-07)</strong> on the desk to your left first!",
-          "warn",
-          4800
-        );
-        return true;
-      }
       return false;
     }
 
@@ -2885,7 +2846,17 @@ Missing  : <span class="${ok ? "tv-ok" : "tv-warn"}">5 clotted tubes + 19 dropou
     shadowBarMesh.scale.x = Math.max(0.25, currentShadowWidth);
     shadowCenterPip.position.x = currentShadowX;
 
-    // 3. Lower the 3D Sanctum Drawbridge across the chasm smoothly once all 3 seals are green
+    // 3. Slide Obsidian Wing Doors & Lower the 3D Sanctum Drawbridge across the chasm smoothly
+    if (shadowsAligned && westWardDoorAnim < 1) {
+      westWardDoorAnim = Math.min(1, westWardDoorAnim + safeDt * 1.45);
+      westWardDoor.position.y = 1.53 + westWardDoorAnim * 3.08;
+      if (westWardDoorAnim >= 1) westWardDoor.visible = false;
+    }
+    if (westAuditLocked && eastBayDoorAnim < 1) {
+      eastBayDoorAnim = Math.min(1, eastBayDoorAnim + safeDt * 1.45);
+      eastBayDoor.position.y = 1.53 + eastBayDoorAnim * 3.08;
+      if (eastBayDoorAnim >= 1) eastBayDoor.visible = false;
+    }
     const targetBridgeAngle = checkSanctumReady() ? 0.0 : 1.32;
     if (Math.abs(drawbridgeAngle - targetBridgeAngle) > 0.0005) {
       drawbridgeAngle += (targetBridgeAngle - drawbridgeAngle) * Math.min(1.0, safeDt * 2.1);
